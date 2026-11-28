@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Police FIR System - Riya AI</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+:root{
+    --navy:#07182e;
+    --blue:#1557a6;
+    --blue2:#087eaf;
+    --light:#eef6ff;
+    --white:#fff;
+    --green:#16a34a;
+    --red:#dc2626;
+    --gold:#f5b942;
+    --text:#172033;
+    --shadow:0 12px 35px rgba(0,0,0,.18);
+}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:linear-gradient(135deg,#eaf3ff,#f8fbff);
+    color:var(--text);
+    min-height:100vh;
+}
+
+header{
+    background:linear-gradient(135deg,var(--navy),var(--blue));
+    color:white;
+    padding:20px;
+    box-shadow:var(--shadow);
+}
+
+.header-inner{
+    max-width:1200px;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.logo-icon{
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    background:white;
+    color:var(--navy);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:27px;
+}
+
+.logo h1{
+    font-size:23px;
+}
+
+.logo p{
+    opacity:.8;
+    font-size:13px;
+    margin-top:4px;
+}
+
+.status{
+    background:rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.2);
+    padding:10px 15px;
+    border-radius:30px;
+    font-size:13px;
+}
+
+.status span{
+    display:inline-block;
+    width:9px;
+    height:9px;
+    background:#22c55e;
+    border-radius:50%;
+    margin-right:6px;
+}
+
+.hero{
+    max-width:1200px;
+    margin:40px auto;
+    padding:30px;
+}
+
+.hero-box{
+    background:white;
+    padding:40px;
+    border-radius:25px;
+    box-shadow:var(--shadow);
+    text-align:center;
+}
+
+.hero h2{
+    font-size:34px;
+    color:var(--navy);
+    margin-bottom:12px;
+}
+
+.hero p{
+    max-width:750px;
+    margin:auto;
+    color:#64748b;
+    line-height:1.7;
+}
+
+.cards{
+    max-width:1200px;
+    margin:20px auto 100px;
+    padding:20px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    text-align:center;
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.card-icon{
+    font-size:38px;
+    margin-bottom:12px;
+}
+
+.card h3{
+    margin-bottom:8px;
+    color:var(--navy);
+}
+
+.card p{
+    color:#64748b;
+    font-size:14px;
+    line-height:1.5;
+}
+
+.emergency{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:#111827;
+    color:white;
+    padding:10px;
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    z-index:1000;
+    font-size:14px;
+}
+
+.emergency strong{
+    color:#fca5a5;
+}
+
+#riya-fab{
+    position:fixed;
+    right:25px;
+    bottom:75px;
+    width:68px;
+    height:68px;
+    border-radius:50%;
+    border:none;
+    cursor:pointer;
+    background:linear-gradient(135deg,#1557a6,#08a6d6);
+    color:white;
+    font-size:28px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+    z-index:2000;
+    transition:.3s;
+}
+
+#riya-fab:hover{
+    transform:scale(1.1);
+}
+
+#riya-win{
+    position:fixed;
+    right:25px;
+    bottom:155px;
+    width:430px;
+    height:650px;
+    background:white;
+    border-radius:25px;
+    box-shadow:0 20px 60px rgba(0,0,0,.3);
+    overflow:hidden;
+    display:none;
+    flex-direction:column;
+    z-index:1999;
+}
+
+.riya-head{
+    background:linear-gradient(135deg,var(--navy),var(--blue));
+    color:white;
+    padding:17px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.riya-info{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.riya-avatar{
+    width:45px;
+    height:45px;
+    background:white;
+    color:var(--blue);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:23px;
+}
+
+.riya-info h3{
+    font-size:17px;
+}
+
+.riya-info small{
+    opacity:.8;
+}
+
+.riya-actions{
+    display:flex;
+    gap:6px;
+}
+
+.riya-actions button{
+    width:32px;
+    height:32px;
+    border:none;
+    border-radius:50%;
+    background:rgba(255,255,255,.15);
+    color:white;
+    cursor:pointer;
+}
+
+#r-msgs{
+    flex:1;
+    overflow-y:auto;
+    padding:16px;
+    background:#f4f8fc;
+}
+
+.msg{
+    max-width:85%;
+    padding:11px 14px;
+    border-radius:17px;
+    margin-bottom:10px;
+    line-height:1.5;
+    font-size:14px;
+    word-wrap:break-word;
+}
+
+.bot{
+    background:white;
+    border:1px solid #e2e8f0;
+    border-top-left-radius:5px;
+    color:#243044;
+}
+
+.user{
+    margin-left:auto;
+    background:linear-gradient(135deg,#1557a6,#087eaf);
+    color:white;
+    border-top-right-radius:5px;
+}
+
+.sources{
+    margin-top:10px;
+    padding-top:8px;
+    border-top:1px solid #e2e8f0;
+}
+
+.sources-title{
+    font-size:12px;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.source-link{
+    display:block;
+    color:#1557a6;
+    font-size:12px;
+    text-decoration:none;
+    margin:5px 0;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+}
+
+.source-link:hover{
+    text-decoration:underline;
+}
+
+.typing{
+    display:none;
+    padding:10px 14px;
+    background:white;
+    border-radius:15px;
+    width:max-content;
+    margin-bottom:10px;
+}
+
+.dot{
+    display:inline-block;
+    width:6px;
+    height:6px;
+    background:#64748b;
+    border-radius:50%;
+    margin:0 2px;
+    animation:bounce 1s infinite;
+}
+
+.dot:nth-child(2){
+    animation-delay:.2s;
+}
+
+.dot:nth-child(3){
+    animation-delay:.4s;
+}
+
+@keyframes bounce{
+    0%,80%,100%{transform:translateY(0)}
+    40%{transform:translateY(-5px)}
+}
+
+.quick{
+    display:flex;
+    gap:7px;
+    padding:9px;
+    overflow-x:auto;
+    background:white;
+    border-top:1px solid #e5e7eb;
+}
+
+.quick button{
+    white-space:nowrap;
+    border:1px solid #cbd5e1;
+    background:#f8fafc;
+    padding:7px 10px;
+    border-radius:20px;
+    cursor:pointer;
+    font-size:12px;
+}
+
+.quick button:hover{
+    background:#eaf3ff;
+}
+
+.input-area{
+    background:white;
+    border-top:1px solid #e5e7eb;
+    padding:10px;
+}
+
+.input-row{
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+#r-in{
+    flex:1;
+    border:1px solid #cbd5e1;
+    border-radius:25px;
+    padding:12px 15px;
+    outline:none;
+    font-size:14px;
+}
+
+#r-in:focus{
+    border-color:#1557a6;
+}
+
+.icon-btn{
+    width:40px;
+    height:40px;
+    border:none;
+    border-radius:50%;
+    background:#eef5ff;
+    color:#1557a6;
+    cursor:pointer;
+    font-size:17px;
+}
+
+.send{
+    background:#1557a6;
+    color:white;
+}
+
+#r-file{
+    display:none;
+}
+
+.lang{
+    padding:7px;
+    border-radius:15px;
+    border:none;
+    outline:none;
+}
+
+.web-badge{
+    display:inline-block;
+    background:#dcfce7;
+    color:#166534;
+    padding:3px 7px;
+    border-radius:10px;
+    font-size:10px;
+    margin-bottom:5px;
+}
+
+@media(max-width:800px){
+    .cards{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:600px){
+    .header-inner{
+        flex-direction:column;
+        text-align:center;
+    }
+
+    .hero{
+        padding:15px;
+    }
+
+    .hero-box{
+        padding:25px 18px;
+    }
+
+    .hero h2{
+        font-size:25px;
+    }
+
+    .cards{
+        grid-template-columns:1fr;
+        padding:15px;
+    }
+
+    #riya-win{
+        left:10px;
+        right:10px;
+        bottom:70px;
+        width:auto;
+        height:calc(100vh - 90px);
+        border-radius:20px;
+    }
+
+    #riya-fab{
+        right:18px;
+        bottom:70px;
+    }
+
+    .emergency{
+        gap:10px;
+        font-size:11px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">
+            <div class="logo-icon">🚔</div>
+            <div>
+                <h1>AI-Powered Police FIR System</h1>
+                <p>Smart FIR Registration & Management</p>
+            </div>
+        </div>
+
+        <div class="status">
+            <span></span>
+            Riya AI Online
+        </div>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-box">
+        <h2>Police FIR Registration & Management</h2>
+        <p>
+            Get guidance for FIR registration, cybercrime complaints,
+            FIR tracking, documents, police stations and other
+            police-related information with Riya AI.
+        </p>
+    </div>
+</section>
+
+<section class="cards">
+
+    <div class="card">
+        <div class="card-icon">📝</div>
+        <h3>File FIR</h3>
+        <p>Get guidance about FIR registration and Zero FIR.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">🔎</div>
+        <h3>Track FIR</h3>
+        <p>Enter your FIR number to check connected backend status.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">💻</div>
+        <h3>Cybercrime</h3>
+        <p>Get information about reporting online financial fraud.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">📍</div>
+        <h3>Police Station</h3>
+        <p>Find nearby police stations using your location.</p>
+    </div>
+
+</section>
+
+<div class="emergency">
+    <div>🚨 Emergency: <strong>112</strong></div>
+    <div>💻 Cybercrime: <strong>1930</strong></div>
+    <div>👮 Women Helpline: <strong>1091</strong></div>
+</div>
+
+<button id="riya-fab">🤖</button>
+
+<div id="riya-win">
+
+    <div class="riya-head">
+
+        <div class="riya-info">
+            <div class="riya-avatar">🤖</div>
+            <div>
+                <h3>Riya AI</h3>
+                <small>Police FIR Assistant • Online Search</small>
+            </div>
+        </div>
+
+        <div class="riya-actions">
+
+            <select id="r-lang" class="lang">
+                <option value="en">EN</option>
+                <option value="hi">HI</option>
+            </select>
+
+            <button id="r-spk">🔊</button>
+            <button id="r-clr">🗑</button>
+            <button id="r-x">×</button>
+
+        </div>
+
+    </div>
+
+    <div id="r-msgs">
+
+        <div class="msg bot">
+            👋 Hello! I am <b>Riya AI</b>.<br><br>
+            I can help with FIR registration, cybercrime,
+            FIR tracking, police stations and current online information.
+            <br><br>
+            <b>Try:</b> "What is Zero FIR?"
+        </div>
+
+    </div>
+
+    <div class="typing" id="typing">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+    </div>
+
+    <div class="quick">
+
+        <button data-q="How can I file an FIR?">📝 File FIR</button>
+
+        <button data-q="What is Zero FIR?">📄 Zero FIR</button>
+
+        <button data-q="How can I report cybercrime?">💻 Cybercrime</button>
+
+        <button data-q="How can I track my FIR?">🔎 Track FIR</button>
+
+        <button data-q="Find police station near me">📍 Police Station</button>
+
+        <button data-q="Search latest official information about FIR registration in India">🌐 Web Search</button>
+
+    </div>
+
+    <div class="input-area">
+
+        <div class="input-row">
+
+            <button class="icon-btn" id="r-mic">🎙️</button>
+
+            <input
+                id="r-in"
+                type="text"
+                placeholder="Ask Riya anything..."
+                autocomplete="off"
+            >
+
+            <input id="r-file" type="file" accept="image/*,.pdf,.txt,.doc,.docx">
+
+            <button class="icon-btn" id="r-att">📎</button>
+
+            <button class="icon-btn send" id="r-send">➤</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const Riya = {
+
+    lang: localStorage.getItem("riya_lang") || "en",
+
+    speech: localStorage.getItem("riya_speech") !== "false",
+
+    messages: []
+};
+
+const els = {
+
+    fab: document.getElementById("riya-fab"),
+
+    win: document.getElementById("riya-win"),
+
+    msgs: document.getElementById("r-msgs"),
+
+    input: document.getElementById("r-in"),
+
+    send: document.getElementById("r-send"),
+
+    mic: document.getElementById("r-mic"),
+
+    file: document.getElementById("r-file"),
+
+    attach: document.getElementById("r-att"),
+
+    close: document.getElementById("r-x"),
+
+    clear: document.getElementById("r-clr"),
+
+    speaker: document.getElementById("r-spk"),
+
+    language: document.getElementById("r-lang"),
+
+    typing: document.getElementById("typing")
+
+};
+
+els.language.value = Riya.lang;
+
+function escapeHTML(text){
+
+    return text
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#039;");
+}
+
+function formatAnswer(text){
+
+    let safe = escapeHTML(text);
+
+    safe = safe.replace(
+        /(https?:\/\/[^\s<]+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+    );
+
+    safe = safe.replace(/\n/g,"<br>");
+
+    return safe;
+}
+
+function addMessage(text,type="bot",sources=[]){
+
+    const div = document.createElement("div");
+
+    div.className = "msg " + type;
+
+    let html = formatAnswer(text);
+
+    if(sources && sources.length){
+
+        html += `
+            <div class="sources">
+                <div class="sources-title">🌐 Sources</div>
+                ${
+                    sources.map(source => `
+                        <a
+                            class="source-link"
+                            href="${source.url}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            🔗 ${escapeHTML(source.title || source.url)}
+                        </a>
+                    `).join("")
+                }
+            </div>
+        `;
+    }
+
+    div.innerHTML = html;
+
+    els.msgs.appendChild(div);
+
+    els.msgs.scrollTop = els.msgs.scrollHeight;
+
+    Riya.messages.push({
+        role:type === "user" ? "user" : "assistant",
+        content:text
+    });
+
+    localStorage.setItem(
+        "riya_history",
+        JSON.stringify(Riya.messages.slice(-30))
+    );
+}
+
+function showTyping(){
+
+    els.typing.style.display = "block";
+
+    els.msgs.scrollTop = els.msgs.scrollHeight;
+}
+
+function hideTyping(){
+
+    els.typing.style.display = "none";
+}
+
+function speak(text){
+
+    if(!Riya.speech) return;
+
+    if(!("speechSynthesis" in window)) return;
+
+    speechSynthesis.cancel();
+
+    const clean = text
+        .replace(/https?:\/\/\S+/g,"")
+        .replace(/[*#]/g,"");
+
+    const utterance = new SpeechSynthesisUtterance(clean);
+
+    utterance.lang =
+        Riya.lang === "hi"
+        ? "hi-IN"
+        : "en-IN";
+
+    utterance.rate = .95;
+
+    speechSynthesis.speak(utterance);
+}
+
+function openRiya(){
+
+    els.win.style.display = "flex";
+
+    els.input.focus();
+}
+
+function closeRiya(){
+
+    els.win.style.display = "none";
+}
+
+function localReply(question){
+
+    const q = question.toLowerCase();
+
+    if(
+        q.includes("hello") ||
+        q.includes("hi") ||
+        q.includes("hey")
+    ){
+
+        return Riya.lang === "hi"
+            ? "नमस्ते! मैं Riya AI हूँ। FIR, साइबर क्राइम, FIR ट्रैकिंग और पुलिस संबंधी जानकारी में आपकी सहायता कर सकती हूँ।"
+            : "Hello! I am Riya AI. I can help with FIR, cybercrime, FIR tracking and police-related information.";
+    }
+
+    if(
+        q.includes("emergency") ||
+        q.includes("112")
+    ){
+
+        return Riya.lang === "hi"
+            ? "आपातकालीन स्थिति में भारत में 112 का उपयोग किया जा सकता है। यदि तत्काल खतरा है तो स्थानीय emergency services से संपर्क करें।"
+            : "For an emergency in India, 112 can be used. If there is immediate danger, contact emergency services.";
+    }
+
+    if(
+        q.includes("cybercrime") ||
+        q.includes("online fraud") ||
+        q.includes("upi fraud")
+    ){
+
+        return Riya.lang === "hi"
+            ? "साइबर अपराध या financial fraud के मामले में जल्दी रिपोर्ट करना महत्वपूर्ण है। भारत में cyber financial fraud reporting के लिए 1930 का उपयोग किया जाता है। अपने बैंक और संबंधित official cybercrime reporting service को भी सूचित करें।"
+            : "For cybercrime or financial fraud, report quickly. In India, 1930 is used for cyber financial fraud reporting. Also notify your bank and the relevant official cybercrime reporting service.";
+    }
+
+    if(
+        q.includes("zero fir")
+    ){
+
+        return Riya.lang === "hi"
+            ? "Zero FIR का अर्थ है कि कुछ परिस्थितियों में FIR उस पुलिस स्टेशन में दर्ज की जा सकती है जो घटना के क्षेत्राधिकार में न भी हो। आगे की प्रक्रिया में मामला संबंधित पुलिस स्टेशन को भेजा जा सकता है।"
+            : "A Zero FIR can, in appropriate circumstances, be registered at a police station even when that station is outside the normal territorial jurisdiction. The case can then be transferred to the appropriate police station.";
+    }
+
+    if(
+        q.includes("fir") &&
+        (
+            q.includes("file") ||
+            q.includes("register") ||
+            q.includes("how")
+        )
+    ){
+
+        return Riya.lang === "hi"
+            ? "FIR दर्ज कराने के लिए घटना की सही जानकारी, तारीख, स्थान, संबंधित तथ्य और उपलब्ध evidence तैयार रखें। पुलिस स्टेशन या लागू online police service के माध्यम से शिकायत की प्रक्रिया शुरू की जा सकती है।"
+            : "To register an FIR, keep accurate details of the incident, date, place, relevant facts and available evidence. You can start the complaint process through the police station or applicable online police service.";
+    }
+
+    if(
+        q.includes("document") ||
+        q.includes("documents")
+    ){
+
+        return Riya.lang === "hi"
+            ? "आम तौर पर शिकायत से संबंधित पहचान और घटना के supporting documents/evidence उपयोगी हो सकते हैं। आवश्यक documents मामले की प्रकृति के अनुसार बदल सकते हैं।"
+            : "Identity information and documents or evidence supporting the incident may be useful. Required documents can vary depending on the case.";
+    }
+
+    return null;
+}
+
+async function askServer(question){
+
+    const response = await fetch("/api/riya",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+
+            question:question,
+
+            language:Riya.lang,
+
+            history:Riya.messages.slice(-10)
+
+        })
+
+    });
+
+    if(!response.ok){
+
+        const errorText = await response.text();
+
+        throw new Error(
+            "Server error " +
+            response.status +
+            ": " +
+            errorText
+        );
+    }
+
+    return await response.json();
+}
+
+async function sendMessage(){
+
+    const question = els.input.value.trim();
+
+    if(!question) return;
+
+    els.input.value = "";
+
+    addMessage(question,"user");
+
+    const local = localReply(question);
+
+    if(local){
+
+        addMessage(local,"bot");
+
+        speak(local);
+
+        return;
+    }
+
+    showTyping();
+
+    try{
+
+        const result = await askServer(question);
+
+        hideTyping();
+
+        const answer =
+            result.answer ||
+            "Sorry, I could not generate an answer.";
+
+        addMessage(
+            answer,
+            "bot",
+            result.sources || []
+        );
+
+        speak(answer);
+
+    }catch(error){
+
+        hideTyping();
+
+        console.error(error);
+
+        const message =
+            "Riya could not connect to the online service. " +
+            "Please make sure the Node.js server is running and API keys are configured.";
+
+        addMessage(message,"bot");
+
+    }
+
+}
+
+els.fab.addEventListener("click",openRiya);
+
+els.close.addEventListener("click",closeRiya);
+
+els.send.addEventListener("click",sendMessage);
+
+els.input.addEventListener("keydown",e=>{
+
+    if(e.key === "Enter"){
+
+        e.preventDefault();
+
+        sendMessage();
+    }
+
+});
+
+document.querySelectorAll(".quick button").forEach(button=>{
+
+    button.addEventListener("click",()=>{
+
+        els.input.value = button.dataset.q;
+
+        sendMessage();
+
+    });
+
+});
+
+els.language.addEventListener("change",()=>{
+
+    Riya.lang = els.language.value;
+
+    localStorage.setItem("riya_lang",Riya.lang);
+
+    const text =
+        Riya.lang === "hi"
+        ? "भाषा हिंदी में बदल दी गई है।"
+        : "Language changed to English.";
+
+    addMessage(text,"bot");
+
+});
+
+els.speaker.addEventListener("click",()=>{
+
+    Riya.speech = !Riya.speech;
+
+    localStorage.setItem(
+        "riya_speech",
+        Riya.speech
+    );
+
+    els.speaker.textContent =
+        Riya.speech ? "🔊" : "🔇";
+
+});
+
+els.clear.addEventListener("click",()=>{
+
+    Riya.messages = [];
+
+    localStorage.removeItem("riya_history");
+
+    els.msgs.innerHTML = "";
+
+    addMessage(
+        Riya.lang === "hi"
+        ? "चैट हिस्ट्री साफ कर दी गई है।"
+        : "Chat history cleared.",
+        "bot"
+    );
+
+});
+
+els.attach.addEventListener("click",()=>{
+
+    els.file.click();
+
+});
+
+els.file.addEventListener("change",()=>{
+
+    const file = els.file.files[0];
+
+    if(!file) return;
+
+    addMessage(
+        `📎 File selected: ${file.name}`,
+        "user"
+    );
+
+    addMessage(
+        "The file is selected. For secure document/image analysis, connect a backend upload endpoint to Riya.",
+        "bot"
+    );
+
+    els.file.value = "";
+
+});
+
+let recognition = null;
+
+if(
+    "webkitSpeechRecognition" in window ||
+    "SpeechRecognition" in window
+){
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    recognition = new SpeechRecognition();
+
+    recognition.continuous = false;
+
+    recognition.interimResults = false;
+
+    recognition.lang =
+        Riya.lang === "hi"
+        ? "hi-IN"
+        : "en-IN";
+
+    recognition.onstart = ()=>{
+
+        els.mic.textContent = "🔴";
+
+    };
+
+    recognition.onend = ()=>{
+
+        els.mic.textContent = "🎙️";
+
+    };
+
+    recognition.onresult = event=>{
+
+        const transcript =
+            event.results[0][0].transcript;
+
+        els.input.value = transcript;
+
+        sendMessage();
+
+    };
+
+    recognition.onerror = event=>{
+
+        console.error(
+            "Speech recognition:",
+            event.error
+        );
+
+    };
+
+}
+
+els.mic.addEventListener("click",()=>{
+
+    if(!recognition){
+
+        alert(
+            "Speech recognition is not supported in this browser."
+        );
+
+        return;
+    }
+
+    recognition.lang =
+        Riya.lang === "hi"
+        ? "hi-IN"
+        : "en-IN";
+
+    recognition.start();
+
+});
+
+const savedHistory =
+    JSON.parse(
+        localStorage.getItem("riya_history") || "[]"
+    );
+
+if(savedHistory.length){
+
+    Riya.messages = [];
+
+    savedHistory.forEach(message=>{
+
+        addMessage(
+            message.content,
+            message.role === "user"
+            ? "user"
+            : "bot"
+        );
+
+    });
+
+}
+
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+app.use(express.static(__dirname));
+
+const PORT = process.env.PORT || 3000;
+
+const AI_API_KEY = process.env.AI_API_KEY;
+const AI_API_URL = process.env.AI_API_URL;
+const AI_MODEL = process.env.AI_MODEL;
+
+const SEARCH_API_KEY = process.env.SEARCH_API_KEY;
+const SEARCH_API_URL = process.env.SEARCH_API_URL;
+
+const SYSTEM_PROMPT = `
+You are Riya AI, a virtual assistant for an AI-powered Police FIR Registration and Management System in India.
+
+Your responsibilities:
+- Explain FIR registration.
+- Explain Zero FIR.
+- Explain cybercrime reporting.
+- Explain FIR tracking.
+- Explain police complaint procedures.
+- Explain documents commonly required.
+- Help users understand police-related procedures.
+- Use web search results when current information is requested.
+- Clearly distinguish searched information from general knowledge.
+- Prefer official Indian government or police sources for legal and police information.
+- Never claim that an FIR has actually been registered unless a connected backend confirms it.
+- Never invent FIR numbers, FIR status, police records or case details.
+- Never ask for passwords, OTPs, PINs, CVV or banking credentials.
+- Do not pretend to be a police officer.
+- In emergencies, advise contacting emergency services.
+- Give concise and understandable answers.
+`;
+
+function cleanSearchResults(data){
+
+    if(!data){
+        return [];
+    }
+
+    if(Array.isArray(data.results)){
+        return data.results.slice(0,8).map(item=>({
+
+            title:
+                item.title ||
+                item.name ||
+                "Web Result",
+
+            url:
+                item.url ||
+                item.link ||
+                "",
+
+            snippet:
+                item.snippet ||
+                item.description ||
+                item.content ||
+                ""
+
+        })).filter(item=>item.url);
+    }
+
+    if(Array.isArray(data.organic_results)){
+
+        return data.organic_results.slice(0,8).map(item=>({
+
+            title:
+                item.title ||
+                "Web Result",
+
+            url:
+                item.link ||
+                "",
+
+            snippet:
+                item.snippet ||
+                ""
+
+        })).filter(item=>item.url);
+    }
+
+    return [];
+}
+
+async function searchWeb(query){
+
+    if(!SEARCH_API_URL || !SEARCH_API_KEY){
+
+        return [];
+    }
+
+    const url =
+        `${SEARCH_API_URL}?q=${encodeURIComponent(query)}`;
+
+    const response = await fetch(url,{
+
+        headers:{
+            "Authorization":
+                `Bearer ${SEARCH_API_KEY}`,
+
+            "X-API-Key":
+                SEARCH_API_KEY
+        }
+
+    });
+
+    if(!response.ok){
+
+        throw new Error(
+            `Search API returned ${response.status}`
+        );
+    }
+
+    const data = await response.json();
+
+    return cleanSearchResults(data);
+}
+
+function needsWebSearch(question){
+
+    const q = question.toLowerCase();
+
+    const keywords = [
+
+        "latest",
+        "today",
+        "current",
+        "recent",
+        "news",
+        "online",
+        "internet",
+        "search",
+        "2026",
+        "new",
+        "updated",
+        "current law",
+        "latest law",
+        "police website",
+        "official website",
+        "latest information"
+
+    ];
+
+    return keywords.some(word=>q.includes(word));
+}
+
+async function askAI(question,language,searchResults,history){
+
+    if(!AI_API_KEY || !AI_API_URL || !AI_MODEL){
+
+        throw new Error(
+            "AI configuration missing in .env"
+        );
+    }
+
+    const sourcesText =
+        searchResults.length
+        ? searchResults.map((item,index)=>{
+
+            return `
+SOURCE ${index + 1}
+Title: ${item.title}
+URL: ${item.url}
+Information: ${item.snippet}
+`;
+
+        }).join("\n")
+        : "No web sources were found.";
+
+    const historyText =
+        Array.isArray(history)
+        ? history.slice(-10).map(message=>{
+
+            return `${message.role}: ${message.content}`;
+
+        }).join("\n")
+        : "";
+
+    const userPrompt = `
+User language: ${language}
+
+Conversation:
+${historyText}
+
+Current question:
+${question}
+
+Web search results:
+${sourcesText}
+
+Instructions:
+1. Answer the user's question.
+2. If web results are available, use them carefully.
+3. Do not invent information.
+4. For police/legal information, prefer official sources.
+5. If the web results do not answer the question, say so.
+6. If information may have changed, tell the user to verify the official source.
+7. Keep the answer concise.
+`;
+
+    const response = await fetch(AI_API_URL,{
+
+        method:"POST",
+
+        headers:{
+
+            "Content-Type":"application/json",
+
+            "x-api-key":AI_API_KEY,
+
+            "anthropic-version":"2023-06-01"
+
+        },
+
+        body:JSON.stringify({
+
+            model:AI_MODEL,
+
+            max_tokens:1000,
+
+            system:SYSTEM_PROMPT,
+
+            messages:[
+
+                {
+                    role:"user",
+                    content:userPrompt
+                }
+
+            ]
+
+        })
+
+    });
+
+    if(!response.ok){
+
+        const errorText =
+            await response.text();
+
+        throw new Error(
+            `AI API ${response.status}: ${errorText}`
+        );
+    }
+
+    const data = await response.json();
+
+    let answer = "";
+
+    if(Array.isArray(data.content)){
+
+        answer = data.content
+            .filter(item=>item.type === "text")
+            .map(item=>item.text)
+            .join("\n");
+
+    }else if(data.output_text){
+
+        answer = data.output_text;
+
+    }else{
+
+        answer =
+            "The AI returned an unexpected response format.";
+    }
+
+    return answer;
+}
+
+app.post("/api/riya",async(req,res)=>{
+
+    try{
+
+        const {
+            question,
+            language = "en",
+            history = []
+        } = req.body;
+
+        if(!question){
+
+            return res.status(400).json({
+
+                error:"Question is required."
+
+            });
+
+        }
+
+        let searchResults = [];
+
+        if(needsWebSearch(question)){
+
+            try{
+
+                searchResults =
+                    await searchWeb(question);
+
+            }catch(searchError){
+
+                console.error(
+                    "Search error:",
+                    searchError.message
+                );
+
+            }
+
+        }
+
+        const answer =
+            await askAI(
+                question,
+                language,
+                searchResults,
+                history
+            );
+
+        res.json({
+
+            answer,
+
+            sources:
+                searchResults.map(item=>({
+
+                    title:item.title,
+
+                    url:item.url
+
+                })),
+
+            webSearchUsed:
+                searchResults.length > 0
+
+        });
+
+    }catch(error){
+
+        console.error(error);
+
+        res.status(500).json({
+
+            error:error.message ||
+                "Riya server error."
+
+        });
+
+    }
+
+});
+
+app.get("/api/health",(req,res)=>{
+
+    res.json({
+
+        status:"online",
+
+        riya:true,
+
+        server:true,
+
+        time:new Date().toISOString()
+
+    });
+
+});
+
+app.listen(PORT,()=>{
+
+    console.log(
+        `Riya AI server running at http://localhost:${PORT}`
+    );
+
+});
+
+</script>
+
+</body>
+</html>

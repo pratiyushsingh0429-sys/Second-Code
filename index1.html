@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RailConnect — Railway Reservation System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#102a43;--blue:#1769aa;--sky:#eef7ff;--orange:#f39a2f;--green:#168653;--red:#c93636;--text:#172235;--muted:#64748b;--line:#dbe5ef;--white:#fff}
+body{font-family:Segoe UI,Arial,sans-serif;background:#f5f8fc;color:var(--text)}
+header{background:linear-gradient(135deg,#0d2742,#155b91);color:#fff;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:20px;position:sticky;top:0;z-index:10}
+.brand h1{font-size:25px}.brand p{font-size:12px;color:#d7e8f7;margin-top:3px}
+nav{display:flex;gap:7px;flex-wrap:wrap}nav button{border:1px solid #6f94b5;background:transparent;color:#fff;padding:10px 13px;border-radius:8px;cursor:pointer;font-weight:600}nav button:hover,nav button.active{background:#fff;color:var(--navy)}
+.container{width:min(1200px,92%);margin:25px auto 50px}.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(135deg,#eaf5ff,#fff);border:1px solid #d4e5f5;border-radius:20px;padding:32px;margin-bottom:20px}.hero h2{font-size:34px;color:var(--navy);margin-bottom:9px}.hero p{color:var(--muted);line-height:1.6}
+.searchbox{background:#fff;border-radius:18px;padding:22px;box-shadow:0 12px 35px #163a5a18;border:1px solid var(--line);margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 24px #163a5a0b;margin-bottom:18px}.card h3{color:var(--navy);margin-bottom:13px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:11px}input,select{width:100%;padding:11px;margin-top:6px;border:1px solid #cbd8e5;border-radius:8px;font-size:14px;background:#fff;color:var(--text)}
+.btn{border:0;border-radius:8px;padding:11px 16px;cursor:pointer;font-weight:700;margin:4px 5px 4px 0}.primary{background:var(--blue);color:#fff}.orange{background:var(--orange);color:#fff}.secondary{background:#eaf3fb;color:var(--navy)}.danger{background:#fdeaea;color:var(--red)}.success{background:#e7f8ef;color:var(--green)}
+.stats .card{margin:0}.stat{font-size:29px;font-weight:800;color:var(--navy)}.small{font-size:12px;color:var(--muted)}.status{padding:12px;background:#f1f5f9;border-radius:9px;margin-top:10px}.badge{display:inline-block;padding:5px 9px;border-radius:15px;background:#e9f2ff;color:var(--blue);font-size:12px;font-weight:700}
+.train{border-left:5px solid var(--blue)}.train-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.route{font-size:21px;font-weight:800;color:var(--navy);margin:10px 0}.fare{font-size:20px;font-weight:800;color:var(--green)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f3f7fb;color:var(--navy)}.table-wrap{overflow:auto}
+.modal{position:fixed;inset:0;background:#071a2acc;display:none;align-items:center;justify-content:center;padding:18px;z-index:30}.modal.show{display:flex}.modal-card{background:#fff;border-radius:17px;padding:24px;width:min(700px,100%);max-height:90vh;overflow:auto}
+.ticket{border:2px dashed #a9bfd3;border-radius:14px;padding:18px;background:#fbfdff}.ticket h3{color:var(--blue)}.seat{display:inline-block;border:1px solid #b8c9d9;border-radius:7px;padding:9px;margin:4px;cursor:pointer}.seat.selected{background:var(--blue);color:#fff}.seat.booked{background:#e6e9ed;color:#8895a3;cursor:not-allowed}
+footer{text-align:center;padding:25px;color:var(--muted)}
+@media(max-width:800px){.grid,.grid3{grid-template-columns:1fr}header{flex-direction:column;align-items:flex-start}.hero h2{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><h1>🚆 RailConnect</h1><p>Railway Reservation • Train Search • Seat Booking • PNR Tracking</p></div>
+<nav>
+<button class="active" onclick="showPage('home',this)">Home</button>
+<button onclick="showPage('search',this)">Search Trains</button>
+<button onclick="showPage('bookings',this)">My Bookings</button>
+<button onclick="showPage('pnr',this)">PNR Status</button>
+<button onclick="showPage('admin',this)">Admin</button>
+</nav>
+</header>
+
+<main class="container">
+<section id="home" class="page active">
+<div class="hero">
+<h2>Smart Railway Reservation System</h2>
+<p>Search trains, compare schedules, select seats, book tickets and track your PNR through one simple web portal.</p>
+<div class="searchbox">
+<div class="grid">
+<label>From<input id="homeFrom" placeholder="e.g. Lucknow"></label>
+<label>To<input id="homeTo" placeholder="e.g. New Delhi"></label>
+<label>Journey Date<input id="homeDate" type="date"></label>
+<label>Class<select id="homeClass"><option>All Classes</option><option>Sleeper</option><option>3A</option><option>2A</option><option>1A</option><option>Chair Car</option></select></label>
+</div>
+<button class="btn orange" onclick="searchFromHome()">🔎 Search Trains</button>
+</div>
+</div>
+<div class="grid3 stats">
+<div class="card"><div class="stat" id="trainCount">0</div><div class="small">Available Trains</div></div>
+<div class="card"><div class="stat" id="bookingCount">0</div><div class="small">My Bookings</div></div>
+<div class="card"><div class="stat" id="pnrCount">0</div><div class="small">PNRs Generated</div></div>
+</div>
+<div class="grid3" style="margin-top:18px">
+<div class="card"><h3>🔎 Easy Search</h3><p class="small">Find trains by source, destination, date and class.</p></div>
+<div class="card"><h3>💺 Seat Selection</h3><p class="small">Select available seats before confirming your ticket.</p></div>
+<div class="card"><h3>🎫 PNR Tracking</h3><p class="small">Check booking details and current ticket status.</p></div>
+</div>
+</section>
+
+<section id="search" class="page">
+<div class="hero"><h2>Search Trains</h2><p>Choose your journey details to see matching trains.</p></div>
+<div class="searchbox card">
+<div class="grid">
+<label>From<input id="from" placeholder="Lucknow"></label>
+<label>To<input id="to" placeholder="New Delhi"></label>
+<label>Date<input id="journeyDate" type="date"></label>
+<label>Class<select id="travelClass"><option>All Classes</option><option>Sleeper</option><option>3A</option><option>2A</option><option>1A</option><option>Chair Car</option></select></label>
+</div>
+<button class="btn primary" onclick="searchTrains()">Search Trains</button>
+<button class="btn secondary" onclick="swapStations()">⇄ Swap</button>
+</div>
+<div id="results"></div>
+</section>
+
+<section id="bookings" class="page">
+<div class="hero"><h2>My Bookings</h2><p>View, print or cancel tickets created in this browser.</p></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>PNR</th><th>Passenger</th><th>Train</th><th>Journey</th><th>Seat</th><th>Status</th><th>Action</th></tr></thead><tbody id="bookingTable"></tbody></table></div></div>
+</section>
+
+<section id="pnr" class="page">
+<div class="hero"><h2>PNR Status</h2><p>Enter a PNR number to view ticket information.</p></div>
+<div class="card">
+<label>PNR Number<input id="pnrInput" placeholder="10-digit PNR"></label>
+<button class="btn primary" onclick="checkPNR()">Check PNR</button>
+<div id="pnrResult"></div>
+</div>
+</section>
+
+<section id="admin" class="page">
+<div id="adminLogin" class="card" style="max-width:430px;margin:50px auto">
+<h2 style="text-align:center;color:var(--navy);margin-bottom:18px">👨‍💼 Admin Login</h2>
+<label>Username<input id="adminUser" value="admin"></label>
+<label>Password<input id="adminPass" type="password" placeholder="admin123"></label>
+<button class="btn primary" style="width:100%" onclick="adminLogin()">Login</button>
+<div id="adminStatus" class="status">Demo login: admin / admin123</div>
+</div>
+<div id="adminDash" style="display:none">
+<div class="hero"><h2>Railway Admin Dashboard</h2><p>Manage demo bookings and reservation records.</p><button class="btn danger" onclick="clearBookings()">Clear All Bookings</button><button class="btn secondary" onclick="adminLogout()">Logout</button></div>
+<div class="grid3 stats"><div class="card"><div class="stat" id="aBookings">0</div><div class="small">Total Bookings</div></div><div class="card"><div class="stat" id="aConfirmed">0</div><div class="small">Confirmed</div></div><div class="card"><div class="stat" id="aCancelled">0</div><div class="small">Cancelled</div></div></div>
+<div class="card" style="margin-top:18px"><div class="table-wrap"><table><thead><tr><th>PNR</th><th>Passenger</th><th>Train</th><th>Route</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminTable"></tbody></table></div></div>
+</div>
+</section>
+</main>
+
+<div class="modal" id="bookModal">
+<div class="modal-card">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>Passenger & Seat Details</h2><button class="btn danger" onclick="closeModal()">Close</button></div>
+<div id="selectedTrain" class="status"></div>
+<div class="grid" style="margin-top:15px">
+<label>Passenger Name<input id="passengerName" required></label>
+<label>Age<input id="passengerAge" type="number" min="1" max="120"></label>
+<label>Phone<input id="passengerPhone" type="tel"></label>
+<label>Class<select id="bookClass"><option>Sleeper</option><option>3A</option><option>2A</option><option>1A</option><option>Chair Car</option></select></label>
+</div>
+<h3 style="margin:15px 0 8px">Select Seat</h3><div id="seatGrid"></div>
+<div id="seatStatus" class="status">Choose one available seat.</div>
+<button class="btn orange" onclick="confirmBooking()">🎫 Confirm Reservation</button>
+</div>
+</div>
+
+<div class="modal" id="ticketModal">
+<div class="modal-card"><div style="display:flex;justify-content:space-between"><h2>Electronic Reservation Ticket</h2><button class="btn danger" onclick="closeTicket()">Close</button></div><div id="ticketContent" style="margin-top:15px"></div><button class="btn primary" onclick="window.print()">🖨 Print</button></div>
+</div>
+
+<footer>RailConnect Railway Reservation System — Frontend Demonstration</footer>
+
+<script>
+const TRAINS=[
+{name:"Gomti Express",no:"12419",from:"Lucknow",to:"New Delhi",depart:"05:25",arrive:"13:45",duration:"8h 20m",classes:["Chair Car","2A"],fare:650},
+{name:"Lucknow Mail",no:"12229",from:"Lucknow",to:"New Delhi",depart:"22:00",arrive:"06:45",duration:"8h 45m",classes:["Sleeper","3A","2A","1A"],fare:520},
+{name:"Shatabdi Express",no:"12003",from:"Lucknow",to:"New Delhi",depart:"15:20",arrive:"22:00",duration:"6h 40m",classes:["Chair Car","2A"],fare:780},
+{name:"Avadh Assam Express",no:"15910",from:"Lucknow",to:"Gorakhpur",depart:"07:10",arrive:"13:40",duration:"6h 30m",classes:["Sleeper","3A","2A"],fare:410},
+{name:"Chitrakoot Express",no:"15009",from:"Lucknow",to:"Prayagraj",depart:"06:00",arrive:"10:20",duration:"4h 20m",classes:["Sleeper","3A","2A"],fare:360},
+{name:"Intercity Express",no:"14242",from:"Lucknow",to:"Kanpur",depart:"17:15",arrive:"19:00",duration:"1h 45m",classes:["Chair Car","2A"],fare:180}
+];
+const KEY="railconnect_bookings_v1";let selectedTrain=null,selectedSeat=null;
+function bookings(){return JSON.parse(localStorage.getItem(KEY)||"[]")}
+function saveBookings(x){localStorage.setItem(KEY,JSON.stringify(x));updateStats();renderBookings();renderAdmin()}
+function updateStats(){let b=bookings();trainCount.textContent=TRAINS.length;bookingCount.textContent=b.length;pnrCount.textContent=b.length;aBookings.textContent=b.length;aConfirmed.textContent=b.filter(x=>x.status==="Confirmed").length;aCancelled.textContent=b.filter(x=>x.status==="Cancelled").length}
+function showPage(id,btn){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");if(id==="bookings")renderBookings();if(id==="admin"&&adminDash.style.display==="block")renderAdmin();scrollTo({top:0,behavior:"smooth"})}
+function searchFromHome(){from.value=homeFrom.value;to.value=homeTo.value;journeyDate.value=homeDate.value;travelClass.value=homeClass.value;showPage("search");searchTrains()}
+function searchTrains(){let f=from.value.trim().toLowerCase(),t=to.value.trim().toLowerCase(),c=travelClass.value;let list=TRAINS.filter(x=>(!f||x.from.toLowerCase().includes(f))&&(!t||x.to.toLowerCase().includes(t))&&(c==="All Classes"||x.classes.includes(c)));results.innerHTML=list.length?list.map((x,i)=>trainCard(x,i)).join(""):'<div class="card"><b>No trains found.</b> Try another route or class.</div>'}
+function trainCard(x,i){return `<div class="card train"><div class="train-head"><div><h3>${x.name} <span class="badge">${x.no}</span></h3><div class="small">${x.classes.join(" • ")}</div></div><div class="fare">₹${x.fare}+</div></div><div class="route">${x.from} ${x.depart} → ${x.to} ${x.arrive}</div><div class="small">Duration: ${x.duration} &nbsp; | &nbsp; Available seats: ${30+i*7}</div><button class="btn primary" onclick="openBooking(${i})">Select & Book</button></div>`}
+function swapStations(){let a=from.value;from.value=to.value;to.value=a}
+function openBooking(i){selectedTrain=TRAINS[i];selectedSeat=null;selectedTrainEl.innerHTML=`<b>${selectedTrain.name} (${selectedTrain.no})</b><br>${selectedTrain.from} ${selectedTrain.depart} → ${selectedTrain.to} ${selectedTrain.arrive}`;bookClass.value=selectedTrain.classes[0];let b=bookings();seatGrid.innerHTML=Array.from({length:30},(_,n)=>{let s="S"+String(n+1).padStart(2,"0"),used=b.some(x=>x.trainNo===selectedTrain.no&&x.seat===s&&x.status==="Confirmed");return `<span class="seat ${used?"booked":""}" ${used?"":"onclick=\"selectSeat('"+s+"')\""}>${s}</span>`}).join("");seatStatus.textContent="Choose one available seat.";bookModal.classList.add("show")}
+function selectSeat(s){selectedSeat=s;document.querySelectorAll(".seat").forEach(x=>x.classList.toggle("selected",x.textContent===s));seatStatus.textContent="Selected seat: "+s}
+function confirmBooking(){let name=passengerName.value.trim(),phone=passengerPhone.value.trim();if(!name||!selectedSeat){alert("Enter passenger name and select a seat.");return}if(!selectedTrain.classes.includes(bookClass.value)){alert("Selected class is not available on this train.");return}let b=bookings(),pnr=String(Math.floor(1000000000+Math.random()*9000000000));let item={pnr,name,age:passengerAge.value,phone,train:selectedTrain.name,trainNo:selectedTrain.no,from:selectedTrain.from,to:selectedTrain.to,date:journeyDate.value||homeDate.value||new Date().toISOString().slice(0,10),depart:selectedTrain.depart,arrive:selectedTrain.arrive,seat:selectedSeat,className:bookClass.value,fare:selectedTrain.fare,status:"Confirmed",created:new Date().toISOString()};b.push(item);saveBookings(b);closeModal();showTicket(item)}
+function showTicket(x){ticketContent.innerHTML=`<div class="ticket"><h3>PNR: ${x.pnr}</h3><p style="margin:10px 0"><b>${x.train}</b> (${x.trainNo})</p><p>${x.from} <b>${x.depart}</b> → ${x.to} <b>${x.arrive}</b></p><hr style="margin:12px 0;border:0;border-top:1px solid #dbe5ef"><p><b>Passenger:</b> ${esc(x.name)} &nbsp; <b>Age:</b> ${esc(x.age||"N/A")}</p><p><b>Seat:</b> ${x.seat} &nbsp; <b>Class:</b> ${x.className}</p><p><b>Journey Date:</b> ${x.date}</p><p><b>Fare:</b> ₹${x.fare}</p><p style="margin-top:10px"><span class="badge">${x.status}</span></p></div>`;ticketModal.classList.add("show")}
+function renderBookings(){let b=bookings();bookingTable.innerHTML=b.length?b.map((x,i)=>`<tr><td><b>${x.pnr}</b></td><td>${esc(x.name)}</td><td>${esc(x.train)}</td><td>${x.date}</td><td>${x.seat}</td><td><span class="badge">${x.status}</span></td><td><button class="btn secondary" onclick="showTicket(bookings()[${i}])">View</button>${x.status==="Confirmed"?`<button class="btn danger" onclick="cancelBooking(${i})">Cancel</button>`:""}</td></tr>`).join(""):'<tr><td colspan="7">No bookings yet.</td></tr>'}
+function cancelBooking(i){let b=bookings();if(confirm("Cancel this reservation?")){b[i].status="Cancelled";saveBookings(b)}}
+function checkPNR(){let n=pnrInput.value.trim(),x=bookings().find(a=>a.pnr===n);pnrResult.innerHTML=x?`<div class="card" style="margin-top:15px"><h3>PNR ${x.pnr}</h3><p><b>${esc(x.train)}</b> (${x.trainNo})</p><p>${x.from} ${x.depart} → ${x.to} ${x.arrive}</p><p>Passenger: ${esc(x.name)} | Seat: ${x.seat} | Class: ${x.className}</p><p>Journey Date: ${x.date}</p><p>Status: <span class="badge">${x.status}</span></p></div>`:'<div class="status" style="color:var(--red)">PNR not found.</div>'}
+function adminLogin(){if(adminUser.value==="admin"&&adminPass.value==="admin123"){adminLogin.style.display="none";adminDash.style.display="block";renderAdmin()}else adminStatus.textContent="Invalid credentials."}
+function adminLogout(){adminDash.style.display="none";adminLogin.style.display="block";adminPass.value=""}
+function renderAdmin(){let b=bookings();adminTable.innerHTML=b.length?b.map((x,i)=>`<tr><td>${x.pnr}</td><td>${esc(x.name)}</td><td>${esc(x.train)}</td><td>${x.from} → ${x.to}</td><td>${x.status}</td><td><button class="btn danger" onclick="deleteBooking(${i})">Delete</button></td></tr>`).join(""):'<tr><td colspan="6">No bookings.</td></tr>'}
+function deleteBooking(i){let b=bookings();if(confirm("Delete this booking?")){b.splice(i,1);saveBookings(b)}}
+function clearBookings(){if(confirm("Delete all reservation records?")){localStorage.removeItem(KEY);updateStats();renderBookings();renderAdmin()}}
+function closeModal(){bookModal.classList.remove("show")}function closeTicket(){ticketModal.classList.remove("show")}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+homeDate.value=new Date().toISOString().slice(0,10);journeyDate.value=homeDate.value;updateStats();renderBookings();
+</script>
+</body>
+</html>

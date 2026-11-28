@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Riya AI v2 – Police FIR Assistant</title>
+<style>
+/* demo page only – delete when merging into your site */
+body{margin:0;font-family:system-ui,sans-serif;background:#eef1f6;color:#12264a;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<div><h1>Your Police FIR website</h1><p>Riya is in the bottom-right corner.</p></div>
+
+<!-- ============ RIYA START: copy everything down to RIYA END into your site, just before </body> ============ -->
+<style>
+#riya,#riya *{box-sizing:border-box}
+#riya{--navy:#12264a;--navy2:#1d3a6e;--khaki:#d9c48a;--bg:#f6f4ee;--ink:#1b2333;--bot:#fff;
+ font-family:"Noto Sans Devanagari","Segoe UI",system-ui,sans-serif;position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:99999}
+#riya-fab{width:64px;height:64px;border-radius:50%;border:3px solid var(--khaki);background:var(--navy);color:#fff;font-size:28px;cursor:pointer;
+ box-shadow:0 10px 30px rgba(18,38,74,.45),0 0 0 6px rgba(18,38,74,.12);transition:transform .2s}
+#riya-fab:hover{transform:scale(1.07)}
+#riya-fab:focus-visible,#riya button:focus-visible,#riya input:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+#riya-win{position:absolute;right:0;bottom:80px;width:380px;max-width:calc(100vw - 32px);height:600px;max-height:calc(100dvh - 120px);
+ background:var(--bg);border-radius:20px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(18,38,74,.35),0 4px 12px rgba(0,0,0,.12)}
+#riya.open #riya-win{display:flex;animation:rpop .25s ease-out}
+@keyframes rpop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.r-head{background:var(--navy);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--khaki)}
+.r-av{width:40px;height:40px;border-radius:50%;background:var(--khaki);display:grid;place-items:center;font-size:22px}
+.r-head b{display:block;font-size:16px}.r-head small{opacity:.8;font-size:12px}
+.r-head .sp{flex:1}
+.r-ib{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;min-width:36px;height:36px;cursor:pointer;font-size:15px;padding:0 8px}
+.r-ib:hover{background:rgba(255,255,255,.25)}
+.r-sos{background:#fff3f0;color:#9b1c10;font-size:12.5px;padding:6px 12px;border-bottom:1px solid #f0d4cf}
+.r-sos a{color:#9b1c10;font-weight:700}
+#r-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.r-m{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.5;word-wrap:break-word;box-shadow:0 2px 8px rgba(18,38,74,.1)}
+.r-m.bot{background:var(--bot);color:var(--ink);border-bottom-left-radius:4px;align-self:flex-start}
+.r-m.me{background:var(--navy2);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.r-m a{color:inherit;text-decoration:underline}
+.r-m img{max-width:100%;border-radius:10px;display:block;margin-bottom:6px}
+.r-chip{display:inline-block;background:#e8e2cf;color:var(--ink);border-radius:8px;padding:3px 8px;font-size:12px;margin-bottom:4px}
+.r-typing{display:flex;gap:4px;padding:13px}.r-typing i{width:7px;height:7px;border-radius:50%;background:#8a94a8;animation:rb 1s infinite}
+.r-typing i:nth-child(2){animation-delay:.15s}.r-typing i:nth-child(3){animation-delay:.3s}
+@keyframes rb{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.r-qa{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none}
+.r-qa button{flex:none;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.r-qa button:hover{background:var(--navy);color:#fff}
+.r-form{display:flex;gap:6px;margin-top:8px}
+.r-form input{flex:1;min-width:0;border:1.5px solid #c9cfdb;border-radius:10px;padding:8px;font-size:14px}
+.r-form button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 12px;cursor:pointer}
+.r-bar{display:flex;align-items:center;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e3e0d4}
+.r-bar input[type=text]{flex:1;min-width:0;border:1.5px solid #c9cfdb;border-radius:22px;padding:10px 14px;font-size:14.5px;font-family:inherit}
+.r-bar button{width:38px;height:38px;border:0;border-radius:50%;background:#eef0f5;cursor:pointer;font-size:17px;flex:none}
+.r-bar button.on{background:#c0392b;color:#fff;animation:rp 1s infinite}
+.r-bar #r-send{background:var(--navy);color:#fff}
+@keyframes rp{50%{box-shadow:0 0 0 7px rgba(192,57,43,.2)}}
+#r-pend{padding:4px 12px;font-size:12px;display:none;background:#fff}
+@media(max-width:520px){#riya-win{position:fixed;inset:0;width:auto;max-width:none;height:auto;max-height:none;border-radius:0}}
+@media(prefers-reduced-motion:reduce){#riya *{animation:none!important;transition:none!important}}
+</style>
+
+<div id="riya">
+ <div id="riya-win" role="dialog" aria-label="Riya assistant">
+  <div class="r-head">
+   <div class="r-av">👮‍♀️</div>
+   <div><b>Riya AI</b><small id="r-sub"></small></div><span class="sp"></span>
+   <button class="r-ib" id="r-lang" title="Language">हिं/EN</button>
+   <button class="r-ib" id="r-spk" title="Voice reply">🔊</button>
+   <button class="r-ib" id="r-clr" title="Clear">🗑️</button>
+   <button class="r-ib" id="r-x" title="Close">✕</button>
+  </div>
+  <div class="r-sos" id="r-sos"></div>
+  <div id="r-msgs" aria-live="polite"></div>
+  <div class="r-qa" id="r-qa"></div>
+  <div id="r-pend"></div>
+  <div class="r-bar">
+   <button id="r-cam" title="Camera / photo">📷</button>
+   <button id="r-att" title="Attach file">📎</button>
+   <input type="text" id="r-in" autocomplete="off">
+   <button id="r-mic" title="Voice input">🎙️</button>
+   <button id="r-send" title="Send">➤</button>
+  </div>
+  <input type="file" id="r-fcam" accept="image/*" capture="environment" hidden>
+  <input type="file" id="r-ffile" accept="image/*,.pdf,.txt" multiple hidden>
+ </div>
+ <button id="riya-fab" aria-label="Open Riya chat">💬</button>
+</div>
+
+<script>
+(function(){
+const API="/api/chat", FIR_API="/api/fir-status";  // change if your backend lives elsewhere
+const $=s=>document.querySelector(s), R=$("#riya");
+const T={
+ en:{sub:"Police FIR assistant · online",ph:"Type your question…",
+  hello:"Hello, I'm **Riya**. I can guide you on filing an FIR, tracking it, cybercrime and your nearest police station. How can I help?",
+  sos:"Emergency: <a href='tel:112'>112</a> · Cyber fraud: <a href='tel:1930'>1930</a> · Women: <a href='tel:1091'>1091</a>",
+  qa:[["📝 File an FIR","fir"],["🔎 Track FIR","track"],["🛡️ Cybercrime","cyber"],["📍 Nearest station","loc"],["📄 Documents needed","docs"]],
+  trackAsk:"Enter your FIR number:",trackPh:"FIR No. / Year",go:"Check",
+  locAsk:"Allowing location lets me open nearby police stations on the map.",locDeny:"Location was not shared. Search your area here:",
+  maps:"Open map",err:"I couldn't reach the server, so here is general guidance:",
+  file:"File added",mic:"Voice input isn't supported in this browser. Try Chrome.",
+  fir:"**How to file an FIR**\nYou can file at any police station, or online where your state allows it.\n1. Note when, where and what happened.\n2. Keep ID proof, photos, bills, screenshots.\n3. Tell the officer the facts in order and ask for a **free copy** of the FIR.\n4. If a station refuses, send a written complaint to the Superintendent of Police.\nFor an offence in progress call **112**.",
+  docs:"**Useful documents**\n• Photo ID (Aadhaar, Voter ID, Licence)\n• Written complaint with date, time, place\n• Evidence: photos, videos, screenshots, bills\n• For lost items: purchase proof / IMEI / vehicle RC\nMissing a document should not stop you from reporting.",
+  cyber:"**Cyber fraud steps**\n1. Call **1930** immediately (money lost: first hour matters).\n2. Report at **cybercrime.gov.in**.\n3. Call your bank to block the card/account.\n4. Save screenshots, UPI IDs, phone numbers, links.\n5. Never share OTP, PIN or CVV with anyone.",
+  trackInfo:"Status can't be fetched right now. Please check the official portal of your state police or visit the station with your FIR number."},
+ hi:{sub:"पुलिस FIR सहायक · ऑनलाइन",ph:"अपना प्रश्न लिखें…",
+  hello:"नमस्ते, मैं **रिया** हूँ। FIR दर्ज कराने, ट्रैक करने, साइबर अपराध और नज़दीकी थाने में मैं आपकी मदद कर सकती हूँ। बताइए, क्या सहायता चाहिए?",
+  sos:"आपातकाल: <a href='tel:112'>112</a> · साइबर ठगी: <a href='tel:1930'>1930</a> · महिला: <a href='tel:1091'>1091</a>",
+  qa:[["📝 FIR दर्ज करें","fir"],["🔎 FIR ट्रैक करें","track"],["🛡️ साइबर अपराध","cyber"],["📍 नज़दीकी थाना","loc"],["📄 ज़रूरी दस्तावेज़","docs"]],
+  trackAsk:"अपना FIR नंबर दर्ज करें:",trackPh:"FIR नंबर / वर्ष",go:"देखें",
+  locAsk:"लोकेशन की अनुमति देने पर मैं नज़दीकी थाने नक्शे पर खोल सकती हूँ।",locDeny:"लोकेशन साझा नहीं हुई। अपने इलाके का थाना यहाँ खोजें:",
+  maps:"नक्शा खोलें",err:"सर्वर से संपर्क नहीं हो पाया, सामान्य जानकारी यह है:",
+  file:"फ़ाइल जोड़ी गई",mic:"इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। Chrome आज़माएँ।",
+  fir:"**FIR कैसे दर्ज करें**\nआप किसी भी थाने में, या जहाँ राज्य में सुविधा है वहाँ ऑनलाइन FIR दर्ज करा सकते हैं।\n1. घटना का समय, स्थान और विवरण लिख लें।\n2. पहचान पत्र, फोटो, बिल, स्क्रीनशॉट साथ रखें।\n3. अधिकारी को क्रम से बताएँ और FIR की **निःशुल्क प्रति** माँगें।\n4. थाना मना करे तो पुलिस अधीक्षक को लिखित शिकायत भेजें।\nघटना चल रही हो तो **112** पर कॉल करें।",
+  docs:"**ज़रूरी दस्तावेज़**\n• फोटो पहचान पत्र (आधार, वोटर ID, लाइसेंस)\n• तारीख, समय, स्थान के साथ लिखित शिकायत\n• सबूत: फोटो, वीडियो, स्क्रीनशॉट, बिल\n• खोई वस्तु: खरीद प्रमाण / IMEI / वाहन RC\nकोई दस्तावेज़ न हो तब भी रिपोर्ट करना न रोकें।",
+  cyber:"**साइबर ठगी में क्या करें**\n1. तुरंत **1930** पर कॉल करें (पहला घंटा सबसे अहम है)।\n2. **cybercrime.gov.in** पर शिकायत करें।\n3. बैंक को कॉल कर कार्ड/खाता ब्लॉक कराएँ।\n4. स्क्रीनशॉट, UPI ID, फोन नंबर, लिंक सुरक्षित रखें।\n5. OTP, PIN या CVV किसी को न बताएँ।",
+  trackInfo:"अभी स्थिति नहीं मिल पा रही। कृपया अपने राज्य पुलिस के आधिकारिक पोर्टल पर देखें या FIR नंबर के साथ थाने जाएँ।"}
+};
+let lang=localStorage.getItem("riya_lang")||(/^hi/.test(navigator.language)?"hi":"en");
+let hist=[];try{hist=JSON.parse(localStorage.getItem("riya_hist")||"[]")}catch(e){}
+let pend=[],speak=localStorage.getItem("riya_spk")!=="0",busy=false;
+const t=()=>T[lang];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,"<br>");
+const save=()=>{try{localStorage.setItem("riya_hist",JSON.stringify(hist.slice(-60).map(m=>({...m,imgs:undefined}))))}catch(e){}};
+const box=$("#r-msgs"),down=()=>box.scrollTop=box.scrollHeight;
+
+function add(role,text,extra){
+ const d=document.createElement("div");d.className="r-m "+(role==="user"?"me":"bot");
+ let h="";(extra?.imgs||[]).forEach(u=>h+=`<img src="${u}" alt="">`);(extra?.names||[]).forEach(n=>h+=`<span class="r-chip">📎 ${esc(n)}</span><br>`);
+ d.innerHTML=h+md(text);box.appendChild(d);down();return d;
+}
+function typeOut(text){ // typing animation
+ const d=add("bot","");let i=0;
+ (function step(){i=Math.min(text.length,i+3);d.innerHTML=md(text.slice(0,i));down();if(i<text.length)setTimeout(step,16)})();
+ say(text);return d;
+}
+function typing(){const d=document.createElement("div");d.className="r-m bot r-typing";d.innerHTML="<i></i><i></i><i></i>";box.appendChild(d);down();return d}
+function render(){
+ box.innerHTML="";
+ $("#r-sub").textContent=t().sub;$("#r-in").placeholder=t().ph;$("#r-sos").innerHTML=t().sos;
+ $("#r-qa").innerHTML=t().qa.map(([l,k])=>`<button data-k="${k}">${l}</button>`).join("");
+ if(!hist.length)add("bot",t().hello);else hist.forEach(m=>add(m.role,m.content,{names:m.names}));
+}
+function say(text){
+ if(!speak||!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text.replace(/[*•📝🔎🛡️📍📄]/g,""));
+ u.lang=lang==="hi"?"hi-IN":"en-IN";
+ const v=speechSynthesis.getVoices().find(v=>v.lang.replace("_","-").startsWith(u.lang));if(v)u.voice=v;
+ speechSynthesis.speak(u);
+}
+const local=k=>t()[k]||t().err;
+function fallback(q){
+ const s=q.toLowerCase();
+ if(/cyber|fraud|upi|otp|scam|साइबर|ठगी|धोखा/.test(s))return t().cyber;
+ if(/doc|दस्तावेज|कागज/.test(s))return t().docs;
+ return t().fir;
+}
+
+async function send(text,files){
+ text=(text||"").trim();files=files||pend;
+ if((!text&&!files.length)||busy)return;
+ busy=true;pend=[];$("#r-pend").style.display="none";$("#r-in").value="";
+ const imgs=files.filter(f=>f.url).map(f=>f.url),names=files.filter(f=>!f.url).map(f=>f.name);
+ text=text||(lang==="hi"?"इस फ़ाइल को देखिए।":"Please look at this file.");
+ add("user",text,{imgs,names});hist.push({role:"user",content:text,names});save();
+ const ty=typing();let reply;
+ try{
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({lang,messages:hist.slice(-12).map(m=>({role:m.role,content:m.content})),
+    images:files.filter(f=>f.url).map(f=>({type:f.type,data:f.url.split(",")[1]})),
+    text:files.filter(f=>f.text).map(f=>f.name+":\n"+f.text).join("\n\n")})});
+  if(!r.ok)throw 0;reply=(await r.json()).reply;if(!reply)throw 0;
+ }catch(e){reply=t().err+"\n\n"+fallback(text)}
+ ty.remove();typeOut(reply);hist.push({role:"assistant",content:reply});save();busy=false;
+}
+function local_say(k){ // quick-action answers shown without a server call
+ const ty=typing();setTimeout(()=>{ty.remove();typeOut(local(k));hist.push({role:"assistant",content:local(k)});save()},500);
+}
+function trackForm(){
+ const d=add("bot",t().trackAsk);
+ d.insertAdjacentHTML("beforeend",`<div class="r-form"><input placeholder="${t().trackPh}" aria-label="FIR"><button>${t().go}</button></div>`);
+ const inp=d.querySelector("input");inp.focus();
+ d.querySelector("button").onclick=async()=>{
+  const n=inp.value.trim();if(!n)return;add("user","FIR: "+n);const ty=typing();let out;
+  try{const r=await fetch(FIR_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fir:n})});
+   if(!r.ok)throw 0;const j=await r.json();out=(j.status&&j.status[lang])||j.status}catch(e){out=t().trackInfo}
+  ty.remove();typeOut(out);
+ };
+}
+function locate(){
+ add("bot",t().locAsk);
+ const open=(q)=>{const d=add("bot","");d.innerHTML=`<a href="${q}" target="_blank" rel="noopener">🗺️ ${t().maps}</a>`};
+ if(!navigator.geolocation)return open("https://www.google.com/maps/search/police+station");
+ navigator.geolocation.getCurrentPosition(
+  p=>open(`https://www.google.com/maps/search/police+station/@${p.coords.latitude},${p.coords.longitude},14z`),
+  ()=>{add("bot",t().locDeny);open("https://www.google.com/maps/search/police+station")},{timeout:8000});
+}
+$("#r-qa").onclick=e=>{const k=e.target.dataset.k;if(!k)return;
+ if(k==="track")return trackForm();if(k==="loc")return locate();
+ add("user",e.target.textContent);local_say(k);};
+
+// files
+function addFiles(list){
+ [...list].forEach(f=>{
+  const o={name:f.name,type:f.type};
+  if(f.type.startsWith("image/")){const r=new FileReader();r.onload=()=>{o.url=r.result;pend.push(o);showPend()};r.readAsDataURL(f)}
+  else if(f.type==="text/plain"){const r=new FileReader();r.onload=()=>{o.text=String(r.result).slice(0,8000);pend.push(o);showPend()};r.readAsText(f)}
+  else{pend.push(o);showPend()}
+ });
+}
+function showPend(){const p=$("#r-pend");p.style.display="block";p.textContent="📎 "+pend.map(f=>f.name).join(", ")+" – "+t().file}
+$("#r-cam").onclick=()=>$("#r-fcam").click();$("#r-att").onclick=()=>$("#r-ffile").click();
+["#r-fcam","#r-ffile"].forEach(s=>$(s).onchange=e=>{addFiles(e.target.files);e.target.value=""});
+
+// voice input
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec;
+$("#r-mic").onclick=function(){
+ if(!SR)return add("bot",t().mic);
+ if(rec){rec.stop();return}
+ rec=new SR();rec.lang=lang==="hi"?"hi-IN":"en-IN";rec.interimResults=true;
+ const b=this;b.classList.add("on");
+ rec.onresult=e=>{$("#r-in").value=[...e.results].map(r=>r[0].transcript).join("")};
+ rec.onend=()=>{b.classList.remove("on");rec=null;if($("#r-in").value.trim())send($("#r-in").value)};
+ rec.onerror=()=>{};rec.start();
+};
+
+// controls
+$("#r-send").onclick=()=>send($("#r-in").value);
+$("#r-in").onkeydown=e=>{if(e.key==="Enter")send(e.target.value)};
+$("#r-lang").onclick=()=>{lang=lang==="hi"?"en":"hi";localStorage.setItem("riya_lang",lang);render()};
+$("#r-spk").onclick=function(){speak=!speak;localStorage.setItem("riya_spk",speak?"1":"0");this.textContent=speak?"🔊":"🔇";if(!speak)speechSynthesis.cancel()};
+$("#r-clr").onclick=()=>{hist=[];save();speechSynthesis&&speechSynthesis.cancel();render()};
+const toggle=o=>{R.classList.toggle("open",o);$("#riya-fab").textContent=o?"✕":"💬";if(o)setTimeout(()=>$("#r-in").focus(),100)};
+$("#riya-fab").onclick=()=>toggle(!R.classList.contains("open"));$("#r-x").onclick=()=>toggle(false);
+$("#r-spk").textContent=speak?"🔊":"🔇";
+render();
+})();
+
+// Riya AI backend – no dependencies, needs Node 18+.
+// Run:  ANTHROPIC_API_KEY=sk-ant-... node server.js
+// The key lives only here; the browser never sees it.
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+
+const KEY = process.env.ANTHROPIC_API_KEY;
+const MODEL = process.env.RIYA_MODEL || "claude-sonnet-5-5";
+const PORT = process.env.PORT || 3000;
+
+const SYSTEM = (lang) => `You are Riya, the virtual assistant on an Indian police FIR website.
+Reply in ${lang === "hi" ? "Hindi (Devanagari)" : "English"} unless the user writes in another language. Keep answers short, calm and step-by-step.
+You help with: how to file an FIR (offline and online), Zero FIR, required documents, tracking an FIR, cybercrime reporting (helpline 1930, cybercrime.gov.in), women/child safety (1091, 112, 1098), and finding a police station.
+Rules: you give general guidance, not legal advice, and you cannot register an FIR yourself. For emergencies tell the user to call 112 first.
+Never ask for OTP, PIN, passwords, card numbers or full Aadhaar numbers. If the user shares an image or file, describe what is relevant to their complaint and what to preserve as evidence.
+Do not invent FIR statuses, law sections or station details; say when you are unsure and point to the official portal or nearest station.`;
+
+// simple per-IP rate limit: 30 requests / 10 min
+const hits = new Map();
+const limited = (ip) => {
+  const now = Date.now(), a = (hits.get(ip) || []).filter((t) => now - t < 6e5);
+  a.push(now); hits.set(ip, a); return a.length > 30;
+};
+
+const readBody = (req) => new Promise((ok, no) => {
+  let b = ""; req.on("data", (c) => { b += c; if (b.length > 12e6) { req.destroy(); no(); } });
+  req.on("end", () => ok(b)); req.on("error", no);
+});
+const json = (res, code, obj) => { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(obj)); };
+
+async function chat(body) {
+  const msgs = (body.messages || []).slice(-12).map((m) => ({ role: m.role, content: String(m.content).slice(0, 4000) }));
+  const last = msgs[msgs.length - 1];
+  if (!last || last.role !== "user") throw new Error("bad messages");
+  const parts = [];
+  for (const im of (body.images || []).slice(0, 4))
+    if (/^image\/(png|jpeg|webp|gif)$/.test(im.type)) parts.push({ type: "image", source: { type: "base64", media_type: im.type, data: im.data } });
+  parts.push({ type: "text", text: last.content + (body.text ? "\n\n[Attached text]\n" + String(body.text).slice(0, 8000) : "") });
+  msgs[msgs.length - 1] = { role: "user", content: parts };
+
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: MODEL, max_tokens: 700, system: SYSTEM(body.lang), messages: msgs }),
+  });
+  if (!r.ok) throw new Error("upstream " + r.status);
+  const d = await r.json();
+  return d.content.filter((c) => c.type === "text").map((c) => c.text).join("\n");
+}
+
+http.createServer(async (req, res) => {
+  try {
+    if (req.method === "POST" && req.url === "/api/chat") {
+      if (!KEY) return json(res, 500, { error: "ANTHROPIC_API_KEY not set" });
+      if (limited(req.socket.remoteAddress)) return json(res, 429, { error: "slow down" });
+      return json(res, 200, { reply: await chat(JSON.parse(await readBody(req))) });
+    }
+    if (req.method === "POST" && req.url === "/api/fir-status") {
+      const { fir } = JSON.parse(await readBody(req));
+      // TODO: replace with a real lookup in your FIR database, e.g.
+      // const row = await db.query("SELECT status FROM firs WHERE fir_no=?", [fir]);
+      return json(res, 200, { status: {
+        en: `FIR ${String(fir).slice(0, 30)}: live tracking is not connected yet. Please contact the police station that registered it.`,
+        hi: `FIR ${String(fir).slice(0, 30)}: लाइव ट्रैकिंग अभी जुड़ी नहीं है। कृपया संबंधित थाने से संपर्क करें।` } });
+    }
+    // serve riya.html (and other files in this folder) for local testing
+    const f = path.join(__dirname, req.url === "/" ? "riya.html" : path.normalize(req.url).replace(/^(\.\.[/\\])+/, ""));
+    fs.readFile(f, (e, data) => {
+      if (e) { res.writeHead(404); return res.end("Not found"); }
+      res.writeHead(200, { "Content-Type": f.endsWith(".html") ? "text/html; charset=utf-8" : "text/plain" }); res.end(data);
+    });
+  } catch (e) { json(res, 500, { error: "server error" }); }
+}).listen(PORT, () => console.log("Riya running on http://localhost:" + PORT));
+</script>
+<!-- ============ RIYA END ============ -->
+</body>
+</html>

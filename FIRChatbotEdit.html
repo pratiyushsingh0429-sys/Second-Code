@@ -1,0 +1,7249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>AI-Powered Police FIR Registration & Management System</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+:root{
+  --navy:#07182e;
+  --blue:#1557a6;
+  --blue2:#087eaf;
+  --cyan:#18a6c4;
+  --sky:#edf6ff;
+  --white:#fff;
+  --text:#172235;
+  --muted:#65748b;
+  --line:#dce5ef;
+  --green:#168653;
+  --red:#c93636;
+  --orange:#e78a20;
+  --shadow:0 12px 30px rgba(7,35,69,.10);
+  --shadow-hover:0 20px 45px rgba(7,35,69,.17);
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  font-family:Segoe UI,Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at top left,#e5f3ff 0,#f7fbff 38%,#eaf7f7 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+}
+
+button,
+input,
+select,
+textarea{
+  font-family:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+header{
+  background:
+    linear-gradient(120deg,#07182e,#10447b 58%,#087f9b);
+  color:#fff;
+  padding:18px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  box-shadow:0 8px 30px rgba(4,20,42,.28);
+  backdrop-filter:blur(12px);
+}
+
+.brand h1{
+  font-size:24px;
+  letter-spacing:-.5px;
+  text-shadow:0 3px 15px rgba(0,0,0,.25);
+}
+
+.brand p{
+  font-size:12px;
+  color:#c9d9eb;
+  margin-top:3px;
+}
+
+nav{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+
+nav button{
+  border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.06);
+  color:#fff;
+  padding:10px 13px;
+  border-radius:10px;
+  font-weight:600;
+  box-shadow:0 4px 12px rgba(0,0,0,.10);
+  transition:.2s;
+}
+
+nav button:hover,
+nav button.active{
+  background:#fff;
+  color:var(--navy);
+  transform:translateY(-2px);
+}
+
+.user-menu{
+  display:none;
+  align-items:center;
+  gap:8px;
+  margin-left:5px;
+}
+
+.user-badge{
+  padding:8px 11px;
+  background:rgba(255,255,255,.13);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:10px;
+  font-size:12px;
+}
+
+.logout-btn{
+  border:0;
+  background:#fee2e2;
+  color:#991b1b;
+  padding:9px 11px;
+  border-radius:9px;
+  font-weight:700;
+}
+
+.container{
+  width:min(1250px,92%);
+  margin:28px auto 60px;
+  animation:pageEnter .4s ease;
+}
+
+@keyframes pageEnter{
+  from{
+    opacity:0;
+    transform:translateY(8px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.page{
+  display:none;
+}
+
+.page.active{
+  display:block;
+}
+
+.hero{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(135deg,#e5f2ff,#fff 55%,#effaff);
+  border:1px solid #d7e6f6;
+  border-radius:22px;
+  padding:34px;
+  margin-bottom:22px;
+  box-shadow:0 16px 40px rgba(20,86,160,.13);
+}
+
+.hero::after{
+  content:"";
+  position:absolute;
+  width:200px;
+  height:200px;
+  right:-70px;
+  top:-90px;
+  border-radius:50%;
+  background:rgba(28,167,201,.10);
+}
+
+.hero h2{
+  position:relative;
+  z-index:1;
+  font-size:34px;
+  color:var(--navy);
+  margin-bottom:10px;
+}
+
+.hero p{
+  position:relative;
+  z-index:1;
+  color:var(--muted);
+  line-height:1.65;
+  max-width:900px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:20px;
+}
+
+.grid3{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:18px;
+}
+
+.card{
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(190,207,228,.8);
+  border-radius:18px;
+  padding:24px;
+  box-shadow:var(--shadow);
+  margin-bottom:20px;
+  transition:.25s;
+}
+
+.card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-hover);
+  border-color:#b7d2f0;
+}
+
+.card h3{
+  color:var(--navy);
+  margin-bottom:16px;
+  padding-bottom:10px;
+  border-bottom:1px solid #e8eef6;
+}
+
+.card h4{
+  margin:14px 0 10px;
+  color:var(--blue);
+}
+
+label{
+  display:block;
+  font-weight:650;
+  color:#22334b;
+  font-size:14px;
+  margin-bottom:13px;
+}
+
+input,
+select,
+textarea{
+  width:100%;
+  margin-top:7px;
+  padding:12px 13px;
+  border:1px solid #cdd8e5;
+  border-radius:10px;
+  background:#fff;
+  color:var(--text);
+  outline:none;
+  font-size:14px;
+  box-shadow:inset 0 1px 2px rgba(11,31,58,.035);
+  transition:.2s;
+}
+
+input:hover,
+select:hover,
+textarea:hover{
+  border-color:#9eb9d8;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+  border-color:var(--blue);
+  box-shadow:
+    0 0 0 4px rgba(20,86,160,.12),
+    0 4px 12px rgba(20,86,160,.08);
+}
+
+textarea{
+  min-height:105px;
+  resize:vertical;
+}
+
+.btn{
+  border:0;
+  border-radius:11px;
+  padding:12px 17px;
+  cursor:pointer;
+  font-weight:700;
+  margin:4px 5px 4px 0;
+  transition:.2s;
+  box-shadow:0 4px 10px rgba(11,31,58,.10);
+}
+
+.btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(11,31,58,.18);
+}
+
+.btn:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+  transform:none;
+}
+
+.primary{
+  background:linear-gradient(135deg,#1557a6,#087eaf);
+  color:#fff;
+}
+
+.secondary{
+  background:#e8f1fb;
+  color:var(--navy);
+}
+
+.danger{
+  background:#fdeaea;
+  color:var(--red);
+}
+
+.success{
+  background:#e8f8ef;
+  color:var(--green);
+}
+
+.orange{
+  background:#fff3df;
+  color:#9a5a00;
+}
+
+.row{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.row>*{
+  flex:1;
+  min-width:180px;
+}
+
+.status{
+  padding:12px;
+  border-radius:11px;
+  background:#f1f5f9;
+  color:var(--muted);
+  margin-top:12px;
+  line-height:1.5;
+  box-shadow:0 5px 16px rgba(16,39,70,.07);
+}
+
+.ai-box{
+  background:linear-gradient(135deg,#eefaff,#f4f0ff);
+  border:1px solid #d6e9f5;
+  border-radius:14px;
+  padding:17px;
+  margin-top:10px;
+  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(20,86,160,.08);
+}
+
+.badge{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:700;
+  background:#eaf2ff;
+  color:var(--blue);
+}
+
+.stats .card{
+  margin:0;
+  position:relative;
+  overflow:hidden;
+  border-left:4px solid var(--cyan);
+  background:linear-gradient(145deg,#fff,#f5f9ff);
+}
+
+.stat{
+  font-size:30px;
+  font-weight:800;
+  color:var(--navy);
+  text-shadow:0 3px 12px rgba(20,86,160,.12);
+}
+
+.stat-label{
+  color:var(--muted);
+  font-size:13px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+.table-wrap{
+  overflow:auto;
+}
+
+th,
+td{
+  padding:13px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  white-space:nowrap;
+  font-size:13px;
+}
+
+th{
+  background:linear-gradient(135deg,#0b1f3a,#164e80);
+  color:#fff;
+}
+
+.login{
+  min-height:62vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:30px 16px;
+}
+
+.login-card{
+  width:min(100%,470px);
+  padding:34px 32px 28px;
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(173,203,234,.75);
+  border-radius:24px;
+  background:linear-gradient(150deg,#fff,#f2f8ff);
+  box-shadow:0 26px 70px rgba(10,47,87,.17);
+}
+
+.login-card::before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  height:6px;
+  background:linear-gradient(90deg,#1557a6,#18a6c4,#6bd6d1);
+}
+
+.login-emblem{
+  width:68px;
+  height:68px;
+  margin:0 auto 12px;
+  border-radius:21px;
+  display:grid;
+  place-items:center;
+  font-size:31px;
+  background:linear-gradient(135deg,#e1efff,#e2fbfa);
+  box-shadow:0 8px 20px rgba(20,86,160,.13);
+}
+
+.login-kicker{
+  text-align:center;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+  color:#087e9f;
+  margin-bottom:5px;
+}
+
+.login h2{
+  text-align:center;
+  font-size:26px;
+  color:#0b1f3a;
+  margin-bottom:7px;
+}
+
+.login-subtitle{
+  text-align:center;
+  color:#6b7b90;
+  font-size:13px;
+  margin-bottom:24px;
+}
+
+.login-tabs{
+  display:flex;
+  gap:8px;
+  margin-bottom:18px;
+}
+
+.login-tab{
+  flex:1;
+  border:1px solid #d4e0ed;
+  background:#f4f8fc;
+  padding:10px;
+  border-radius:10px;
+  font-weight:700;
+  color:#52657c;
+}
+
+.login-tab.active{
+  background:#e7f1ff;
+  color:#1557a6;
+  border-color:#9ec2e8;
+}
+
+.login-form{
+  display:none;
+}
+
+.login-form.active{
+  display:block;
+}
+
+.login .btn.full{
+  width:100%;
+  min-height:47px;
+  margin-top:12px;
+}
+
+.demo-box{
+  margin-top:18px;
+  padding:12px;
+  border-radius:11px;
+  background:#f7fbff;
+  border:1px solid #dce9f8;
+  font-size:12px;
+  color:#52657c;
+  line-height:1.6;
+}
+
+.security-note{
+  background:#fff8e6;
+  border:1px solid #f0d48a;
+  color:#735500;
+  border-radius:13px;
+  padding:12px;
+  margin-top:12px;
+  font-size:13px;
+  line-height:1.5;
+  box-shadow:0 5px 16px rgba(16,39,70,.07);
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(5,20,38,.55);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:3000;
+}
+
+.modal.show{
+  display:flex;
+}
+
+.modal-card{
+  background:#fff;
+  border-radius:18px;
+  padding:25px;
+  width:min(850px,100%);
+  max-height:90vh;
+  overflow:auto;
+  box-shadow:0 25px 70px rgba(5,20,38,.30);
+}
+
+.fir-id{
+  font-size:24px;
+  font-weight:800;
+  color:var(--blue);
+}
+
+.small{
+  font-size:12px;
+  color:var(--muted);
+}
+
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:25px;
+}
+
+.audio-box{
+  background:#f7fbff;
+  border:1px solid #d6e6f5;
+  border-radius:14px;
+  padding:16px;
+  margin-top:16px;
+  box-shadow:0 5px 16px rgba(16,39,70,.07);
+}
+
+.audio-controls{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.audio-item{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:10px;
+  box-shadow:0 3px 10px rgba(15,23,42,.05);
+}
+
+.recording{
+  background:#fff0f0;
+  color:var(--red);
+  border:1px solid #f2bcbc;
+  padding:7px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.station-card{
+  transition:.2s;
+}
+
+.station-card:hover{
+  transform:translateY(-5px);
+}
+
+.empty{
+  text-align:center;
+  padding:30px;
+  color:var(--muted);
+}
+
+/* ================= RIYA ================= */
+
+.riya-launcher{
+  position:fixed;
+  right:24px;
+  bottom:24px;
+  z-index:9998;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:0;
+  border-radius:999px;
+  padding:13px 18px;
+  background:linear-gradient(135deg,#0e7490,#2563eb 65%,#7c3aed);
+  color:#fff;
+  font-weight:800;
+  box-shadow:0 14px 35px rgba(37,99,235,.35);
+  transition:.2s;
+}
+
+.riya-launcher:hover{
+  transform:translateY(-4px);
+  box-shadow:0 20px 40px rgba(37,99,235,.42);
+}
+
+.riya-avatar{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:rgba(255,255,255,.18);
+  font-size:21px;
+  border:1px solid rgba(255,255,255,.4);
+}
+
+.riya-chat{
+  position:fixed;
+  right:24px;
+  bottom:92px;
+  z-index:9999;
+  width:min(470px,calc(100vw - 24px));
+  height:min(720px,calc(100vh - 95px));
+  display:none;
+  flex-direction:column;
+  overflow:hidden;
+  border-radius:22px;
+  background:#fff;
+  border:1px solid rgba(148,163,184,.3);
+  box-shadow:0 24px 80px rgba(15,23,42,.28);
+}
+
+.riya-chat.open{
+  display:flex;
+  animation:riyaIn .22s ease-out;
+}
+
+@keyframes riyaIn{
+  from{
+    opacity:0;
+    transform:translateY(12px) scale(.98);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+}
+
+.riya-head{
+  padding:17px 18px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:#fff;
+  background:linear-gradient(125deg,#0f172a,#075985 60%,#4f46e5);
+}
+
+.riya-head-avatar{
+  width:44px;
+  height:44px;
+  border-radius:15px;
+  display:grid;
+  place-items:center;
+  background:rgba(255,255,255,.15);
+  font-size:24px;
+}
+
+.riya-head-info{
+  flex:1;
+}
+
+.riya-head-info strong{
+  display:block;
+  font-size:16px;
+}
+
+.riya-head-info span{
+  display:block;
+  font-size:11px;
+  opacity:.82;
+  margin-top:3px;
+}
+
+.riya-online{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  background:#4ade80;
+  border-radius:50%;
+  margin-right:5px;
+}
+
+.riya-close{
+  border:0;
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  width:34px;
+  height:34px;
+  border-radius:11px;
+  font-size:22px;
+}
+
+.riya-tools{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  padding:8px 12px;
+  background:#fff;
+  border-bottom:1px solid #e5e7eb;
+}
+
+.riya-language-label{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 7px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  color:#334155;
+  background:#f8fafc;
+  font-size:10px;
+  font-weight:800;
+}
+
+.riya-language-label select{
+  width:auto;
+  min-width:82px;
+  margin:0;
+  padding:5px 7px;
+  border:1px solid #cbd5e1;
+  border-radius:7px;
+  color:#1e293b;
+  background:#fff;
+  font-size:11px;
+}
+
+.riya-voice-toggle{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:5px 8px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  color:#334155;
+  background:#f8fafc;
+  font-size:10px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.riya-voice-toggle input{
+  width:14px;
+  height:14px;
+  margin:0;
+}
+
+.riya-tool{
+  border:1px solid #cbd5e1;
+  background:#f8fafc;
+  color:#334155;
+  border-radius:9px;
+  padding:6px 9px;
+  font-size:10px;
+  font-weight:800;
+}
+
+.riya-tool:hover{
+  background:#eff6ff;
+  border-color:#93c5fd;
+  color:#1d4ed8;
+}
+
+.riya-settings{
+  display:none;
+  padding:10px 12px;
+  background:#f8fafc;
+  border-bottom:1px solid #e2e8f0;
+}
+
+.riya-settings.show{
+  display:block;
+}
+
+.riya-settings small{
+  display:block;
+  color:#64748b;
+  line-height:1.4;
+  margin-bottom:7px;
+}
+
+.riya-messages{
+  flex:1;
+  overflow:auto;
+  padding:16px 13px;
+  background:linear-gradient(180deg,#f8fafc,#eff6ff);
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+
+.riya-msg{
+  max-width:88%;
+  padding:11px 13px;
+  border-radius:16px;
+  font-size:13px;
+  line-height:1.5;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  box-shadow:0 3px 10px rgba(15,23,42,.05);
+}
+
+.riya-msg p{
+  margin:0;
+}
+
+.riya-msg p + p{
+  margin-top:.8em;
+}
+
+.riya-speak{
+  display:block;
+  margin-top:9px;
+  padding:5px 9px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  color:#334155;
+  background:#f8fafc;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.riya-speak:hover{
+  background:#eff6ff;
+  border-color:#93c5fd;
+  color:#1d4ed8;
+}
+
+.riya-answer-image{
+  display:block;
+  width:100%;
+  max-height:240px;
+  margin-top:10px;
+  border-radius:12px;
+  object-fit:cover;
+  background:#f1f5f9;
+}
+
+.riya-msg.bot{
+  align-self:flex-start;
+  background:#fff;
+  color:#1e293b;
+  border:1px solid #e2e8f0;
+  border-bottom-left-radius:5px;
+}
+
+.riya-msg.user{
+  align-self:flex-end;
+  background:linear-gradient(135deg,#2563eb,#4f46e5);
+  color:#fff;
+  border-bottom-right-radius:5px;
+}
+
+.riya-source{
+  margin-top:8px;
+  padding:8px 9px;
+  border-radius:9px;
+  background:#f8fafc;
+  border-left:3px solid #2563eb;
+  font-size:10px;
+  color:#475569;
+}
+
+.riya-source a{
+  color:#1d4ed8;
+  text-decoration:none;
+  font-weight:700;
+}
+
+.riya-quick{
+  padding:10px 12px 4px;
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  background:#fff;
+}
+
+.riya-quick button{
+  border:1px solid #bfdbfe;
+  background:#eff6ff;
+  color:#1d4ed8;
+  border-radius:999px;
+  padding:7px 10px;
+  font-size:11px;
+  font-weight:700;
+}
+
+.riya-compose{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:11px 12px 13px;
+  background:#fff;
+  border-top:1px solid #e2e8f0;
+}
+
+.riya-compose input{
+  flex:1;
+  min-width:0;
+  margin:0;
+  border-radius:13px;
+  background:#f8fafc;
+}
+
+.riya-send,
+.riya-mic{
+  width:43px;
+  height:43px;
+  border:0;
+  border-radius:13px;
+  font-size:18px;
+}
+
+.riya-send{
+  background:linear-gradient(135deg,#0284c7,#4f46e5);
+  color:#fff;
+}
+
+.riya-mic{
+  background:#ecfeff;
+  color:#0e7490;
+}
+
+.riya-mic.listening{
+  background:#fee2e2;
+  color:#b91c1c;
+  animation:riyaPulse 1s infinite;
+}
+
+@keyframes riyaPulse{
+  50%{
+    box-shadow:0 0 0 7px rgba(239,68,68,.12);
+  }
+}
+
+.riya-status{
+  font-size:10px;
+  padding:5px 12px;
+  background:#f8fafc;
+  color:#64748b;
+  text-align:center;
+  border-top:1px solid #e5e7eb;
+}
+
+.riya-note{
+  padding:0 13px 10px;
+  font-size:10px;
+  color:#64748b;
+  background:#fff;
+  text-align:center;
+}
+
+.riya-typing{
+  display:inline-flex;
+  gap:4px;
+  align-items:center;
+}
+
+.riya-typing i{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#94a3b8;
+  animation:riyaDot 1s infinite;
+}
+
+.riya-typing i:nth-child(2){
+  animation-delay:.15s;
+}
+
+.riya-typing i:nth-child(3){
+  animation-delay:.3s;
+}
+
+@keyframes riyaDot{
+  0%,60%,100%{
+    transform:translateY(0);
+    opacity:.5;
+  }
+  30%{
+    transform:translateY(-4px);
+    opacity:1;
+  }
+}
+
+.hidden{
+  display:none!important;
+}
+
+@media(max-width:850px){
+
+  .grid,
+  .grid3{
+    grid-template-columns:1fr;
+  }
+
+  header{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  nav{
+    width:100%;
+  }
+
+  nav button{
+    flex:1;
+  }
+
+  .hero h2{
+    font-size:27px;
+  }
+}
+
+@media(max-width:600px){
+
+  .brand h1{
+    font-size:20px;
+  }
+
+  .login-card{
+    padding:30px 21px 23px;
+  }
+}
+
+@media(max-width:480px){
+
+  .riya-launcher{
+    right:14px;
+    bottom:14px;
+    padding:10px 13px;
+  }
+
+  .riya-chat{
+    right:10px;
+    bottom:78px;
+    width:calc(100vw - 20px);
+    height:min(650px,calc(100vh - 90px));
+    border-radius:19px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  *,
+  *::before,
+  *::after{
+    transition:none!important;
+    animation:none!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<header>
+
+  <div class="brand">
+
+    <p><strong>Pratiyush Singh's Team</strong></p>
+
+    <h1>🚔 AI-Powered Police FIR System</h1>
+
+    <p>
+      FIR Registration • Tracking • Police Station Management • Pratiyush AI
+    </p>
+
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+
+    <nav id="mainNav">
+
+      <button class="active" onclick="showPage('home',this)">
+        Home
+      </button>
+
+      <button onclick="showPage('fir',this)">
+        Register FIR
+      </button>
+
+      <button onclick="showPage('track',this)">
+        Track FIR
+      </button>
+
+      <button onclick="showPage('stations',this)">
+        Police Stations
+      </button>
+
+      <button onclick="showPage('admin',this)">
+        Police Admin
+      </button>
+
+    </nav>
+
+    <div class="user-menu" id="userMenu">
+
+      <span class="user-badge">
+        👤 <span id="loggedUser">Citizen</span>
+      </span>
+
+      <button class="logout-btn" onclick="userLogout()">
+        Logout
+      </button>
+
+    </div>
+
+  </div>
+
+</header>
+
+
+<!-- ================= MAIN ================= -->
+
+<main class="container">
+
+
+<!-- ================= HOME ================= -->
+
+<section id="home" class="page active">
+
+  <div class="hero">
+
+    <h2>
+      AI-Powered Police FIR Registration & Management System
+    </h2>
+
+    <p>
+      A digital police assistance portal for FIR registration,
+      complaint preparation, FIR tracking, police-station information,
+      voice assistance and administrative case management.
+    </p>
+
+    <div style="margin-top:18px">
+
+      <span class="badge">
+        🔐 Secure Demo Portal
+      </span>
+
+      <span class="badge">
+        🤖 Pratiyush AI
+      </span>
+
+      <span class="badge">
+        🎙 Voice Enabled
+      </span>
+
+      <span class="badge">
+        📍 GPS Enabled
+      </span>
+
+    </div>
+
+  </div>
+
+
+  <div class="grid3 stats">
+
+    <div class="card">
+
+      <div class="stat" id="totalFIR">
+        0
+      </div>
+
+      <div class="stat-label">
+        Total FIRs
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <div class="stat" id="pendingFIR">
+        0
+      </div>
+
+      <div class="stat-label">
+        Pending Investigation
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <div class="stat" id="closedFIR">
+        0
+      </div>
+
+      <div class="stat-label">
+        Closed Cases
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div class="grid" style="margin-top:20px">
+
+    <div class="card">
+
+      <h3>👤 Citizen Portal</h3>
+
+      <p class="small">
+        Register an FIR, add incident details, use voice input,
+        capture GPS location, attach audio evidence and track FIR status.
+      </p>
+
+      <button
+        class="btn primary"
+        onclick="showPage('fir')"
+      >
+        Start FIR Registration
+      </button>
+
+      <button
+        class="btn secondary"
+        onclick="showPage('track')"
+      >
+        Track FIR
+      </button>
+
+    </div>
+
+
+    <div class="card">
+
+      <h3>👮 Police Admin</h3>
+
+      <p class="small">
+        Authorized station administrators can review FIR records,
+        view complete case information and update investigation status.
+      </p>
+
+      <button
+        class="btn secondary"
+        onclick="showPage('admin')"
+      >
+        Open Police Admin
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <div class="card">
+
+    <h3>🤖 Pratiyush AI Police Assistant</h3>
+
+    <p class="small">
+      Ask Pratiyush about FIR registration, complaint preparation,
+      cybercrime reporting, website features, FIR tracking and
+      general public information.
+    </p>
+
+    <button
+      class="btn primary"
+      onclick="openRiya()"
+    >
+      ✦ Ask Pratiyush AI
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- ================= FIR ================= -->
+
+<section id="fir" class="page">
+
+  <div class="hero">
+
+    <h2>Register New FIR</h2>
+
+    <p>
+      Enter police station, complainant, incident and evidence details.
+      You can also use Pratiyush AI and browser voice recognition.
+    </p>
+
+  </div>
+
+
+  <form id="firForm">
+
+
+    <div class="card">
+
+      <h3>1. Police Station Details</h3>
+
+      <div class="grid">
+
+        <label>
+          Police Station Name
+
+          <input
+            id="stationName"
+            required
+            placeholder="e.g. Mohanlalganj Police Station"
+          >
+
+        </label>
+
+
+        <label>
+          Police Station Code
+
+          <input
+            id="stationCode"
+            required
+            placeholder="e.g. LKO-MOH-001"
+          >
+
+        </label>
+
+
+        <label>
+          District
+
+          <input
+            id="district"
+            required
+            placeholder="Lucknow"
+          >
+
+        </label>
+
+
+        <label>
+          State
+
+          <input
+            id="state"
+            required
+            placeholder="Uttar Pradesh"
+          >
+
+        </label>
+
+
+        <label>
+          Station Officer / In-Charge
+
+          <input
+            id="officer"
+            placeholder="Officer name"
+          >
+
+        </label>
+
+
+        <label>
+          Station Contact Number
+
+          <input
+            id="stationPhone"
+            type="tel"
+            placeholder="Police station contact"
+          >
+
+        </label>
+
+
+        <label>
+          Station Address
+
+          <textarea
+            id="stationAddress"
+            required
+            placeholder="Complete police station address"
+          ></textarea>
+
+        </label>
+
+
+        <label>
+          FIR Registration Date & Time
+
+          <input
+            id="firDate"
+            type="datetime-local"
+            required
+          >
+
+        </label>
+
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h3>2. Victim / Complainant Details</h3>
+
+      <div class="grid">
+
+        <label>
+          Full Name
+
+          <input
+            id="victimName"
+            required
+            placeholder="Full name"
+          >
+
+        </label>
+
+
+        <label>
+          Age
+
+          <input
+            id="victimAge"
+            type="number"
+            min="0"
+            placeholder="Age"
+          >
+
+        </label>
+
+
+        <label>
+          Gender
+
+          <select id="victimGender">
+
+            <option>Prefer not to say</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+
+          </select>
+
+        </label>
+
+
+        <label>
+          Phone Number
+
+          <input
+            id="victimPhone"
+            type="tel"
+            required
+            placeholder="+91 XXXXXXXXXX"
+          >
+
+        </label>
+
+
+        <label>
+          Email
+
+          <input
+            id="victimEmail"
+            type="email"
+            placeholder="Email address"
+          >
+
+        </label>
+
+
+        <label>
+          Victim Address
+
+          <textarea
+            id="victimAddress"
+            required
+            placeholder="Residential address"
+          ></textarea>
+
+        </label>
+
+
+        <label>
+          Emergency Contact Name
+
+          <input
+            id="emergencyName"
+            placeholder="Optional"
+          >
+
+        </label>
+
+
+        <label>
+          Emergency Contact Number
+
+          <input
+            id="emergencyPhone"
+            type="tel"
+            placeholder="Optional"
+          >
+
+        </label>
+
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h3>3. Incident Details</h3>
+
+      <div class="grid">
+
+        <label>
+          Incident Date
+
+          <input
+            id="incidentDate"
+            type="date"
+            required
+          >
+
+        </label>
+
+
+        <label>
+          Incident Time
+
+          <input
+            id="incidentTime"
+            type="time"
+          >
+
+        </label>
+
+
+        <label>
+          Incident Location
+
+          <input
+            id="incidentLocation"
+            required
+            placeholder="Place where incident occurred"
+          >
+
+        </label>
+
+
+        <label>
+          Crime / Incident Type
+
+          <select id="crimeType" required>
+
+            <option value="">
+              Select type
+            </option>
+
+            <option>Theft</option>
+            <option>Cyber Crime</option>
+            <option>Assault</option>
+            <option>Fraud</option>
+            <option>Missing Person</option>
+            <option>Harassment</option>
+            <option>Road Accident</option>
+            <option>Property Dispute</option>
+            <option>Other</option>
+
+          </select>
+
+        </label>
+
+      </div>
+
+
+      <label>
+
+        Incident Description
+
+        <textarea
+          id="description"
+          required
+          placeholder="Describe what happened, when, where and known details"
+        ></textarea>
+
+      </label>
+
+
+      <div class="ai-box">
+
+        <h4>🤖 AI Voice Assistant</h4>
+
+        <p class="small">
+          Speak the incident details. Pratiyush/browser speech recognition
+          converts your speech into text and suggests a category.
+        </p>
+
+
+        <div
+          class="row"
+          style="align-items:end;margin-top:10px"
+        >
+
+          <label style="margin:0;flex:0 0 220px">
+
+            Voice Language
+
+            <select id="voiceLanguage">
+
+              <option value="en-IN">
+                English (India)
+              </option>
+
+              <option value="hi-IN">
+                Hindi (India)
+              </option>
+
+            </select>
+
+          </label>
+
+
+          <div style="flex:2">
+
+            <button
+              type="button"
+              class="btn primary"
+              id="startVoice"
+            >
+              🎙 Start Voice Input
+            </button>
+
+            <button
+              type="button"
+              class="btn danger"
+              id="stopVoice"
+            >
+              ■ Stop
+            </button>
+
+            <span
+              id="voiceStatus"
+              class="badge"
+            >
+              Ready
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div
+          id="aiSuggestion"
+          class="status"
+        >
+          AI category suggestion will appear here.
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h3>4. Location & Evidence</h3>
+
+      <div class="grid">
+
+        <label>
+          GPS Latitude
+
+          <input
+            id="latitude"
+            placeholder="Use current location"
+          >
+
+        </label>
+
+
+        <label>
+          GPS Longitude
+
+          <input
+            id="longitude"
+            placeholder="Use current location"
+          >
+
+        </label>
+
+
+        <label>
+          Landmark / Nearby Place
+
+          <input
+            id="landmark"
+            placeholder="Landmark"
+          >
+
+        </label>
+
+
+        <label>
+          Evidence / Document Reference
+
+          <input
+            id="evidence"
+            placeholder="Describe available evidence"
+          >
+
+        </label>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="btn secondary"
+        onclick="getLocation()"
+      >
+        📍 Use Current Location
+      </button>
+
+
+      <div
+        id="locationStatus"
+        class="status"
+      >
+        Location not captured.
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h3>5. Audio Evidence</h3>
+
+      <div class="audio-box">
+
+        <p class="small">
+          Record a voice statement or upload an audio file.
+          Maximum demo size: 15 MB.
+        </p>
+
+
+        <div
+          class="audio-controls"
+          style="margin-top:12px"
+        >
+
+          <button
+            type="button"
+            class="btn primary"
+            id="startRecording"
+          >
+            🎙 Start Recording
+          </button>
+
+
+          <button
+            type="button"
+            class="btn danger"
+            id="stopRecording"
+            disabled
+          >
+            ■ Stop Recording
+          </button>
+
+
+          <label
+            class="btn secondary"
+            style="display:inline-block;cursor:pointer"
+          >
+
+            📁 Upload Audio
+
+            <input
+              type="file"
+              id="audioUpload"
+              accept="audio/*"
+              hidden
+            >
+
+          </label>
+
+
+          <span
+            id="recordingStatus"
+            class="badge"
+          >
+            Ready
+          </span>
+
+        </div>
+
+
+        <div
+          id="audioPreview"
+          style="margin-top:12px"
+        ></div>
+
+
+        <div
+          id="audioStatus"
+          class="status"
+        >
+          No audio attached.
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h3>6. FIR Review & Submission</h3>
+
+      <div class="grid">
+
+        <label>
+          Assigned Investigating Officer
+
+          <input
+            id="assignedOfficer"
+            placeholder="Officer assigned after registration"
+          >
+
+        </label>
+
+
+        <label>
+          Initial Status
+
+          <select id="caseStatus">
+
+            <option>Registered</option>
+            <option>Pending Investigation</option>
+
+          </select>
+
+        </label>
+
+      </div>
+
+
+      <label>
+
+        Additional Remarks
+
+        <textarea
+          id="remarks"
+          placeholder="Additional remarks"
+        ></textarea>
+
+      </label>
+
+
+      <button
+        class="btn primary"
+        type="submit"
+      >
+        🚔 Register FIR & Generate FIR Number
+      </button>
+
+
+      <div
+        id="submitStatus"
+        class="status"
+      ></div>
+
+    </div>
+
+  </form>
+
+</section>
+
+
+<!-- ================= TRACK ================= -->
+
+<section id="track" class="page">
+
+  <div class="hero">
+
+    <h2>🔎 Track FIR</h2>
+
+    <p>
+      Enter the FIR number generated by this demo system.
+    </p>
+
+  </div>
+
+
+  <div class="card">
+
+    <label>
+
+      FIR Number
+
+      <input
+        id="trackNumber"
+        placeholder="FIR-2026-0001"
+      >
+
+    </label>
+
+
+    <button
+      class="btn primary"
+      onclick="trackFIR()"
+    >
+      Search FIR
+    </button>
+
+
+    <div id="trackResult"></div>
+
+  </div>
+
+</section>
+
+
+<!-- ================= STATIONS ================= -->
+
+<section id="stations" class="page">
+
+  <div class="hero">
+
+    <h2>📍 Police Stations</h2>
+
+    <p>
+      Select a demo station to automatically fill the FIR form.
+    </p>
+
+  </div>
+
+
+  <div
+    class="grid3"
+    id="stationGrid"
+  ></div>
+
+
+  <div class="security-note">
+
+    <b>Demo notice:</b>
+
+    Station codes shown here are project/demo identifiers.
+    Verify official police-station names, jurisdiction and contact
+    information before real-world use.
+
+  </div>
+
+</section>
+
+
+<!-- ================= ADMIN ================= -->
+
+<section id="admin" class="page">
+
+
+  <div id="adminLoginBox" class="login">
+
+    <div class="login-card">
+
+      <div class="login-emblem">
+        👮
+      </div>
+
+      <p class="login-kicker">
+        SECURE POLICE ACCESS
+      </p>
+
+      <h2>
+        Police Admin Login
+      </h2>
+
+      <p class="login-subtitle">
+        Sign in with your station credentials.
+      </p>
+
+
+      <label>
+
+        Police Station Code
+
+        <input
+          id="loginStation"
+          placeholder="LKO-MOH-001"
+          autocomplete="organization"
+        >
+
+      </label>
+
+
+      <label>
+
+        Admin Username
+
+        <input
+          id="loginUser"
+          placeholder="admin"
+          autocomplete="username"
+        >
+
+      </label>
+
+
+      <label>
+
+        Password
+
+        <input
+          id="loginPass"
+          type="password"
+          placeholder="MOH@001"
+          autocomplete="current-password"
+        >
+
+      </label>
+
+
+      <button
+        class="btn primary full"
+        onclick="adminLogin()"
+      >
+        🔐 Login
+      </button>
+
+
+      <div
+        id="loginStatus"
+        class="status"
+      >
+        Demo:
+        LKO-MOH-001 / admin / MOH@001
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div
+    id="adminDashboard"
+    style="display:none"
+  >
+
+    <div class="security-note">
+
+      <b>🔐 Security notice:</b>
+
+      This is a frontend demonstration.
+      Real authentication must use a secure backend,
+      password hashing, sessions/tokens, HTTPS,
+      authorization and protected database storage.
+
+    </div>
+
+
+    <div class="hero">
+
+      <h2>
+        👮 Police Station Admin Dashboard
+      </h2>
+
+      <p>
+        Review FIR records for the authenticated police station,
+        inspect case information and update investigation status.
+      </p>
+
+
+      <button
+        class="btn danger"
+        onclick="resetAllFIR()"
+      >
+        🗑 Reset Station FIRs
+      </button>
+
+
+      <button
+        class="btn secondary"
+        onclick="adminLogout()"
+      >
+        Logout
+      </button>
+
+    </div>
+
+
+    <div class="grid3 stats">
+
+      <div class="card">
+
+        <div
+          class="stat"
+          id="adminTotal"
+        >
+          0
+        </div>
+
+        <div class="stat-label">
+          Total FIRs
+        </div>
+
+      </div>
+
+
+      <div class="card">
+
+        <div
+          class="stat"
+          id="adminRegistered"
+        >
+          0
+        </div>
+
+        <div class="stat-label">
+          Registered
+        </div>
+
+      </div>
+
+
+      <div class="card">
+
+        <div
+          class="stat"
+          id="adminClosed"
+        >
+          0
+        </div>
+
+        <div class="stat-label">
+          Closed
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h3>
+        📋 FIR Management
+      </h3>
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>FIR No.</th>
+              <th>Victim</th>
+              <th>Station</th>
+              <th>Incident</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody id="firTable"></tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+</main>
+
+
+<!-- ================= FIR MODAL ================= -->
+
+<div
+  class="modal"
+  id="detailModal"
+>
+
+  <div class="modal-card">
+
+    <div
+      class="row"
+      style="align-items:center"
+    >
+
+      <h2 style="color:#0b1f3a;flex:1">
+        FIR Details
+      </h2>
+
+      <button
+        class="btn danger"
+        onclick="closeModal()"
+      >
+        Close
+      </button>
+
+    </div>
+
+
+    <div
+      id="modalContent"
+      style="margin-top:18px"
+    ></div>
+
+  </div>
+
+</div>
+
+
+<!-- ================= USER LOGIN MODAL ================= -->
+
+<div
+  class="modal"
+  id="userLoginModal"
+>
+
+  <div class="login-card">
+
+    <div class="login-emblem">
+      👤
+    </div>
+
+    <p class="login-kicker">
+      CITIZEN PORTAL
+    </p>
+
+    <h2>
+      Welcome to FIR Portal
+    </h2>
+
+    <p class="login-subtitle">
+      Login to access all citizen features.
+    </p>
+
+
+    <label>
+
+      Username
+
+      <input
+        id="citizenUser"
+        placeholder="citizen"
+        autocomplete="username"
+      >
+
+    </label>
+
+
+    <label>
+
+      Password
+
+      <input
+        id="citizenPass"
+        type="password"
+        placeholder="CITIZEN@123"
+        autocomplete="current-password"
+      >
+
+    </label>
+
+
+    <button
+      class="btn primary full"
+      onclick="citizenLogin()"
+    >
+      🚀 Login & Open Portal
+    </button>
+
+
+    <div
+      id="citizenLoginStatus"
+      class="status"
+    >
+      Demo Login:
+      citizen / CITIZEN@123
+    </div>
+
+
+    <div class="demo-box">
+
+      <b>Available after login:</b>
+
+      <br>
+
+      📝 FIR Registration<br>
+      🔎 FIR Tracking<br>
+      📍 Police Stations<br>
+      🎙 Voice Assistance<br>
+      🎤 Audio Evidence<br>
+      🤖 Pratiyush AI Assistant
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<footer>
+
+  AI-Powered Police FIR Registration & Management System
+  — Frontend Demonstration
+
+</footer>
+
+
+<!-- ================= RIYA BUTTON ================= -->
+
+<button
+  class="riya-launcher"
+  id="riyaLauncher"
+  type="button"
+  aria-label="Open Pratiyush AI"
+>
+
+  <span class="riya-avatar">
+    🤖
+  </span>
+
+  <span>
+    Ask Pratiyush AI
+  </span>
+
+  <span>
+    ✦
+  </span>
+
+</button>
+
+
+<!-- ================= RIYA CHAT ================= -->
+
+<section
+  class="riya-chat"
+  id="riyaChat"
+  role="dialog"
+  aria-label="Pratiyush AI Police Assistant"
+>
+
+  <header class="riya-head">
+
+    <div class="riya-head-avatar">
+      👨🏻‍💻
+    </div>
+
+    <div class="riya-head-info">
+
+      <strong>
+        Pratiyush · AI Police Help Assistant
+      </strong>
+
+      <span>
+        <i class="riya-online"></i>
+        Local + Online Knowledge
+      </span>
+
+    </div>
+
+    <button
+      class="riya-close"
+      id="riyaClose"
+      type="button"
+    >
+      ×
+    </button>
+
+  </header>
+
+
+  <div class="riya-tools">
+
+    <label class="riya-language-label" for="riyaLanguage">
+      Answer language
+      <select id="riyaLanguage" aria-label="Chatbot answer language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </label>
+
+    <label class="riya-voice-toggle" for="riyaVoiceEnabled">
+      🔊 Read answers
+      <input
+        id="riyaVoiceEnabled"
+        type="checkbox"
+        aria-label="Automatically read chatbot answers aloud"
+      >
+    </label>
+
+    <button
+      class="riya-tool"
+      data-action="emergency"
+    >
+      🚨 Emergency
+    </button>
+
+    <button
+      class="riya-tool"
+      data-action="cyber"
+    >
+      🛡 Cyber Crime
+    </button>
+
+    <button
+      class="riya-tool"
+      data-action="fir"
+    >
+      📄 FIR Guide
+    </button>
+
+    <button
+      class="riya-tool"
+      data-action="india"
+    >
+      🇮🇳 India Help
+    </button>
+
+    <button
+      class="riya-tool"
+      data-action="search"
+    >
+      🌐 Web Search
+    </button>
+
+    <button
+      class="riya-tool"
+      data-action="stations"
+    >
+      📍 Stations
+    </button>
+
+    <button
+      class="riya-tool"
+      data-action="settings"
+    >
+      ⚙ AI Connect
+    </button>
+
+  </div>
+
+
+  <div
+    class="riya-settings"
+    id="riyaSettings"
+  >
+
+    <small>
+      Optional secure backend endpoint.
+      Never put a private AI API key directly inside this HTML.
+    </small>
+
+    <div class="row">
+
+      <input
+        id="riyaEndpoint"
+        placeholder="https://your-domain.com/api/riya"
+      >
+
+      <button
+        class="btn primary"
+        id="riyaSaveEndpoint"
+        type="button"
+      >
+        Save
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <div
+    class="riya-messages"
+    id="riyaMessages"
+  >
+
+    <div class="riya-msg bot" id="riyaWelcome">
+
+      Namaste! 👋
+
+      Main Pratiyush AI hoon.
+
+      Main FIR registration, complaint preparation,
+      cybercrime guidance, FIR tracking, police station
+      information, website help aur general online
+      knowledge lookup mein help kar sakta hoon.
+
+      Hindi + English dono mein pooch sakte hain.
+
+    </div>
+
+  </div>
+
+
+  <div
+    class="riya-quick"
+    id="riyaQuick"
+  >
+
+    <button
+      type="button"
+      data-topic="fir"
+      data-question="How do I file an FIR?"
+    >
+      File an FIR
+    </button>
+
+    <button
+      type="button"
+      data-topic="track"
+      data-question="How can I track my FIR?"
+    >
+      Track FIR
+    </button>
+
+    <button
+      type="button"
+      data-topic="cyber"
+      data-question="How do I report cybercrime?"
+    >
+      Cybercrime
+    </button>
+
+    <button
+      type="button"
+      data-topic="complaint"
+      data-question="What should I include in my complaint?"
+    >
+      Complaint help
+    </button>
+
+    <button
+      type="button"
+      data-topic="rights"
+      data-question="What are my rights when filing an FIR in India?"
+    >
+      FIR rights in India
+    </button>
+
+    <button
+      type="button"
+      data-topic="financial-cyber"
+      data-question="How do I report financial cyber fraud in India?"
+    >
+      Financial cyber fraud
+    </button>
+
+  </div>
+
+
+  <div
+    class="riya-status"
+    id="riyaStatus"
+  >
+    Ready · Local FIR data + online public knowledge
+  </div>
+
+
+  <form
+    class="riya-compose"
+    id="riyaForm"
+  >
+
+    <button
+      class="riya-mic"
+      id="riyaMic"
+      type="button"
+      title="Voice input"
+    >
+      🎙
+    </button>
+
+    <input
+      id="riyaInput"
+      type="text"
+      maxlength="1200"
+      placeholder="Ask Pratiyush anything..."
+      autocomplete="off"
+      required
+    >
+
+    <button
+      class="riya-send"
+      type="submit"
+    >
+      ➤
+    </button>
+
+  </form>
+
+
+  <div class="riya-note">
+
+    Pratiyush is an assistant, not a police authority.
+    Do not share OTP, PIN, password or unnecessary sensitive information.
+
+  </div>
+
+</section>
+
+
+<script>
+
+/* =========================================================
+   AUTHENTICATION
+========================================================= */
+
+const CITIZEN_USERNAME = "citizen";
+const CITIZEN_PASSWORD = "CITIZEN@123";
+
+const USER_SESSION_KEY = "fir_user_session_v1";
+
+let currentAdminStationCode = null;
+
+
+/* =========================================================
+   FIR STORAGE
+========================================================= */
+
+const FIR_KEY = "police_fir_records_v2";
+
+
+function records(){
+
+  try{
+
+    return JSON.parse(
+      localStorage.getItem(FIR_KEY) || "[]"
+    );
+
+  }catch(error){
+
+    console.error(error);
+
+    return [];
+
+  }
+
+}
+
+
+function saveRecords(data){
+
+  try{
+
+    localStorage.setItem(
+      FIR_KEY,
+      JSON.stringify(data)
+    );
+
+    updateStats();
+
+    return true;
+
+  }catch(error){
+
+    console.error(error);
+
+    alert(
+      "Unable to save FIR data. Browser storage may be full."
+    );
+
+    return false;
+
+  }
+
+}
+
+
+/* =========================================================
+   USER LOGIN
+========================================================= */
+
+function isUserLoggedIn(){
+
+  return localStorage.getItem(
+    USER_SESSION_KEY
+  ) === "true";
+
+}
+
+
+function openUserLogin(){
+
+  if(isUserLoggedIn()){
+
+    return;
+
+  }
+
+  document
+    .getElementById("userLoginModal")
+    .classList.add("show");
+
+}
+
+
+function citizenLogin(){
+
+  const user =
+    document
+      .getElementById("citizenUser")
+      .value
+      .trim();
+
+  const pass =
+    document
+      .getElementById("citizenPass")
+      .value;
+
+  const status =
+    document.getElementById(
+      "citizenLoginStatus"
+    );
+
+
+  if(
+    user.toLowerCase() === CITIZEN_USERNAME &&
+    pass === CITIZEN_PASSWORD
+  ){
+
+    localStorage.setItem(
+      USER_SESSION_KEY,
+      "true"
+    );
+
+    document
+      .getElementById("userLoginModal")
+      .classList.remove("show");
+
+    updateUserMenu();
+
+    status.textContent =
+      "Login successful.";
+
+    status.style.color =
+      "var(--green)";
+
+    showPage("home");
+
+  }else{
+
+    status.textContent =
+      "Invalid username or password.";
+
+    status.style.color =
+      "var(--red)";
+
+  }
+
+}
+
+
+function userLogout(){
+
+  localStorage.removeItem(
+    USER_SESSION_KEY
+  );
+
+  updateUserMenu();
+
+  showPage("home");
+
+  alert(
+    "You have been logged out."
+  );
+
+}
+
+
+function updateUserMenu(){
+
+  const menu =
+    document.getElementById(
+      "userMenu"
+    );
+
+  const logged =
+    isUserLoggedIn();
+
+  menu.style.display =
+    logged ? "flex" : "none";
+
+  document.getElementById(
+    "loggedUser"
+  ).textContent =
+    logged ? "Citizen" : "";
+
+}
+
+
+/* =========================================================
+   PAGE NAVIGATION
+========================================================= */
+
+function showPage(id,btn){
+
+  if(
+    !isUserLoggedIn() &&
+    id !== "home" &&
+    id !== "admin"
+  ){
+
+    openUserLogin();
+
+    return;
+
+  }
+
+
+  document
+    .querySelectorAll(".page")
+    .forEach(page =>
+      page.classList.remove("active")
+    );
+
+
+  const page =
+    document.getElementById(id);
+
+  if(page){
+
+    page.classList.add("active");
+
+  }
+
+
+  document
+    .querySelectorAll("nav button")
+    .forEach(button =>
+      button.classList.remove("active")
+    );
+
+
+  if(btn){
+
+    btn.classList.add("active");
+
+  }else{
+
+    const navButton =
+      [...document.querySelectorAll("nav button")]
+      .find(
+        x =>
+          x.textContent
+            .toLowerCase()
+            .includes(
+              id === "fir"
+                ? "register"
+                : id
+            )
+      );
+
+    if(navButton){
+
+      navButton.classList.add("active");
+
+    }
+
+  }
+
+
+  if(
+    id === "admin" &&
+    document.getElementById(
+      "adminDashboard"
+    ).style.display === "block"
+  ){
+
+    renderTable();
+
+  }
+
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
+}
+
+
+/* =========================================================
+   STATIONS
+========================================================= */
+
+const stations = [
+
+  ["Mohanlalganj Police Station","LKO-MOH-001","Mohanlalganj"],
+  ["Alambagh Police Station","LKO-ALA-002","Alambagh"],
+  ["Gomti Nagar Police Station","LKO-GOM-003","Gomti Nagar"],
+  ["Hazratganj Police Station","LKO-HAZ-004","Hazratganj"],
+  ["Aliganj Police Station","LKO-ALI-005","Aliganj"],
+  ["Indira Nagar Police Station","LKO-IND-006","Indira Nagar"],
+  ["Chinhat Police Station","LKO-CHI-007","Chinhat"],
+  ["Krishna Nagar Police Station","LKO-KRI-008","Krishna Nagar"],
+  ["Sarojini Nagar Police Station","LKO-SAR-009","Sarojini Nagar"],
+  ["Bazaar Khala Police Station","LKO-BKH-010","Bazaar Khala"],
+  ["Talkatora Police Station","LKO-TAL-011","Talkatora"],
+  ["Naka Hindola Police Station","LKO-NAK-012","Naka Hindola"],
+  ["Vibhuti Khand Police Station","LKO-VIB-013","Vibhuti Khand"],
+  ["Ghazipur Police Station","LKO-GHA-014","Ghazipur"],
+  ["Madiaon Police Station","LKO-MAD-015","Madiaon"],
+  ["Jankipuram Police Station","LKO-JAN-016","Jankipuram"],
+  ["Gudamba Police Station","LKO-GUD-017","Gudamba"],
+  ["PGI Police Station","LKO-PGI-018","PGI"],
+  ["Sushant Golf City Police Station","LKO-SGC-019","Sushant Golf City"]
+
+];
+
+
+const FIR_CREDENTIALS = {
+
+  "LKO-MOH-001":"MOH@001",
+  "LKO-ALA-002":"ALA@002",
+  "LKO-GOM-003":"GOM@003",
+  "LKO-HAZ-004":"HAZ@004",
+  "LKO-ALI-005":"ALI@005",
+  "LKO-IND-006":"IND@006",
+  "LKO-CHI-007":"CHI@007",
+  "LKO-KRI-008":"KRI@008",
+  "LKO-SAR-009":"SAR@009",
+  "LKO-BKH-010":"BKH@010",
+  "LKO-TAL-011":"TAL@011",
+  "LKO-NAK-012":"NAK@012",
+  "LKO-VIB-013":"VIB@013",
+  "LKO-GHA-014":"GHA@014",
+  "LKO-MAD-015":"MAD@015",
+  "LKO-JAN-016":"JAN@016",
+  "LKO-GUD-017":"GUD@017",
+  "LKO-PGI-018":"PGI@018",
+  "LKO-SGC-019":"SGC@019"
+
+};
+
+
+function selectStation(
+  name,
+  code,
+  district,
+  state
+){
+
+  if(!isUserLoggedIn()){
+
+    openUserLogin();
+
+    return;
+
+  }
+
+
+  document.getElementById(
+    "stationName"
+  ).value = name;
+
+  document.getElementById(
+    "stationCode"
+  ).value = code;
+
+  document.getElementById(
+    "district"
+  ).value = district;
+
+  document.getElementById(
+    "state"
+  ).value = state;
+
+
+  showPage("fir");
+
+}
+
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+function updateStats(){
+
+  const r = records();
+
+  const total =
+    document.getElementById("totalFIR");
+
+  const pending =
+    document.getElementById("pendingFIR");
+
+  const closed =
+    document.getElementById("closedFIR");
+
+
+  if(total)
+    total.textContent = r.length;
+
+
+  if(pending)
+    pending.textContent =
+      r.filter(
+        x =>
+          x.status ===
+          "Pending Investigation"
+      ).length;
+
+
+  if(closed)
+    closed.textContent =
+      r.filter(
+        x =>
+          x.status ===
+          "Closed"
+      ).length;
+
+
+  const ar =
+    getAdminRecords();
+
+
+  const adminTotal =
+    document.getElementById("adminTotal");
+
+  const adminRegistered =
+    document.getElementById("adminRegistered");
+
+  const adminClosed =
+    document.getElementById("adminClosed");
+
+
+  if(adminTotal)
+    adminTotal.textContent =
+      ar.length;
+
+
+  if(adminRegistered)
+    adminRegistered.textContent =
+      ar.filter(
+        x =>
+          x.status ===
+          "Registered"
+      ).length;
+
+
+  if(adminClosed)
+    adminClosed.textContent =
+      ar.filter(
+        x =>
+          x.status ===
+          "Closed"
+      ).length;
+
+}
+
+
+/* =========================================================
+   GPS
+========================================================= */
+
+function getLocation(){
+
+  const status =
+    document.getElementById(
+      "locationStatus"
+    );
+
+
+  if(!navigator.geolocation){
+
+    status.textContent =
+      "Geolocation is not supported.";
+
+    return;
+
+  }
+
+
+  status.textContent =
+    "Fetching current location...";
+
+
+  navigator.geolocation.getCurrentPosition(
+
+    position => {
+
+      document.getElementById(
+        "latitude"
+      ).value =
+        position.coords.latitude
+          .toFixed(6);
+
+
+      document.getElementById(
+        "longitude"
+      ).value =
+        position.coords.longitude
+          .toFixed(6);
+
+
+      status.textContent =
+        "Location captured. Accuracy: " +
+        Math.round(
+          position.coords.accuracy
+        ) +
+        " metres.";
+
+    },
+
+    error => {
+
+      status.textContent =
+        "Unable to capture location: " +
+        error.message;
+
+    },
+
+    {
+      enableHighAccuracy:true,
+      timeout:10000,
+      maximumAge:0
+    }
+
+  );
+
+}
+
+
+/* =========================================================
+   AI CLASSIFICATION
+========================================================= */
+
+function classify(text){
+
+  const t =
+    String(text || "")
+      .toLowerCase();
+
+
+  const rules = [
+
+    [
+      "Cyber Crime",
+      [
+        "online","cyber","otp","upi",
+        "bank","password","hack",
+        "phishing","scam",
+        "साइबर","ओटीपी","यूपीआई",
+        "बैंक","पासवर्ड","हैक",
+        "धोखाधड़ी","फ्रॉड"
+      ]
+    ],
+
+    [
+      "Theft",
+      [
+        "theft","stolen","chori",
+        "steal","mobile","bike",
+        "car","wallet",
+        "चोरी","चुराया",
+        "मोबाइल","बाइक","कार","बटुआ"
+      ]
+    ],
+
+    [
+      "Assault",
+      [
+        "attack","assault","beat",
+        "beaten","maar","injury",
+        "fight","हमला","मारपीट",
+        "चोट","लड़ाई","पीटा"
+      ]
+    ],
+
+    [
+      "Missing Person",
+      [
+        "missing","lapata",
+        "disappeared","not found",
+        "लापता","गायब",
+        "नहीं मिला"
+      ]
+    ],
+
+    [
+      "Harassment",
+      [
+        "harassment","threat",
+        "threaten","abuse",
+        "stalking","उत्पीड़न",
+        "धमकी","धमकाया",
+        "परेशान","पीछा"
+      ]
+    ],
+
+    [
+      "Road Accident",
+      [
+        "accident","collision",
+        "crash","vehicle","road",
+        "दुर्घटना","हादसा",
+        "टक्कर","वाहन","सड़क"
+      ]
+    ],
+
+    [
+      "Property Dispute",
+      [
+        "property","land","house",
+        "plot","boundary",
+        "dispute","संपत्ति",
+        "जमीन","घर","प्लॉट",
+        "सीमा","विवाद"
+      ]
+    ]
+
+  ];
+
+
+  let best = {
+    type:"Other",
+    score:0,
+    matched:[]
+  };
+
+
+  for(
+    const [type,words]
+    of rules
+  ){
+
+    const matched =
+      words.filter(
+        word =>
+          t.includes(word)
+      );
+
+
+    if(
+      matched.length >
+      best.score
+    ){
+
+      best = {
+        type:type,
+        score:matched.length,
+        matched:matched
+      };
+
+    }
+
+  }
+
+
+  return best;
+
+}
+
+
+/* =========================================================
+   FIR VOICE INPUT
+========================================================= */
+
+let recognition = null;
+let isListening = false;
+
+
+function getSpeechRecognition(){
+
+  return (
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition ||
+    null
+  );
+
+}
+
+
+const startVoiceBtn =
+  document.getElementById(
+    "startVoice"
+  );
+
+const stopVoiceBtn =
+  document.getElementById(
+    "stopVoice"
+  );
+
+const voiceStatus =
+  document.getElementById(
+    "voiceStatus"
+  );
+
+const aiSuggestion =
+  document.getElementById(
+    "aiSuggestion"
+  );
+
+const descriptionBox =
+  document.getElementById(
+    "description"
+  );
+
+
+startVoiceBtn.onclick =
+async function(){
+
+  const SR =
+    getSpeechRecognition();
+
+
+  if(!SR){
+
+    voiceStatus.textContent =
+      "Not supported";
+
+    return;
+
+  }
+
+
+  recognition =
+    new SR();
+
+
+  recognition.lang =
+    document.getElementById(
+      "voiceLanguage"
+    ).value;
+
+
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+
+  voiceStatus.textContent =
+    "🎙 Listening...";
+
+
+  startVoiceBtn.disabled = true;
+  stopVoiceBtn.disabled = false;
+  isListening = true;
+
+
+  recognition.onresult =
+  function(event){
+
+    const text =
+      event.results[0][0]
+        .transcript
+        .trim();
+
+
+    descriptionBox.value =
+      text;
+
+
+    const category =
+      classify(text);
+
+
+    document.getElementById(
+      "crimeType"
+    ).value =
+      category.type;
+
+
+    aiSuggestion.innerHTML =
+      "<b>AI Suggested Category:</b> " +
+      escapeHtml(category.type) +
+      "<br>" +
+      "<span class='small'>" +
+      "Recognized: " +
+      escapeHtml(text) +
+      "<br>" +
+      "Matched keywords: " +
+      escapeHtml(
+        category.matched.join(", ") ||
+        "none"
+      ) +
+      "</span>";
+
+  };
+
+
+  recognition.onerror =
+  function(event){
+
+    voiceStatus.textContent =
+      "Voice error: " +
+      event.error;
+
+  };
+
+
+  recognition.onend =
+  function(){
+
+    isListening = false;
+
+    startVoiceBtn.disabled = false;
+    stopVoiceBtn.disabled = true;
+
+    if(
+      voiceStatus.textContent
+        .includes("Listening")
+    ){
+
+      voiceStatus.textContent =
+        "Ready";
+
+    }
+
+  };
+
+
+  try{
+
+    recognition.start();
+
+  }catch(error){
+
+    voiceStatus.textContent =
+      "Unable to start";
+
+    startVoiceBtn.disabled = false;
+    stopVoiceBtn.disabled = true;
+
+  }
+
+};
+
+
+stopVoiceBtn.onclick =
+function(){
+
+  if(
+    recognition &&
+    isListening
+  ){
+
+    recognition.stop();
+
+  }
+
+  isListening = false;
+
+  startVoiceBtn.disabled = false;
+  stopVoiceBtn.disabled = true;
+
+  voiceStatus.textContent =
+    "Stopped";
+
+};
+
+
+stopVoiceBtn.disabled = true;
+
+
+/* =========================================================
+   FIR SUBMISSION
+========================================================= */
+
+document
+  .getElementById("firForm")
+  .addEventListener(
+    "submit",
+    function(event){
+
+      event.preventDefault();
+
+
+      if(!isUserLoggedIn()){
+
+        openUserLogin();
+
+        return;
+
+      }
+
+
+      const r =
+        records();
+
+
+      const year =
+        new Date().getFullYear();
+
+
+      const nums =
+        r.map(x => {
+
+          const match =
+            String(
+              x.firNumber || ""
+            )
+            .match(
+              /^FIR-(\d{4})-(\d+)$/
+            );
+
+
+          return match &&
+            Number(match[1]) === year
+            ? Number(match[2])
+            : 0;
+
+        });
+
+
+      const number =
+        "FIR-" +
+        year +
+        "-" +
+        String(
+          Math.max(0,...nums) + 1
+        ).padStart(4,"0");
+
+
+      const data = {
+
+        firNumber:number,
+
+        createdAt:
+          new Date().toISOString(),
+
+        station:{
+
+          name:
+            value("stationName"),
+
+          code:
+            value("stationCode")
+              .toUpperCase(),
+
+          district:
+            value("district"),
+
+          state:
+            value("state"),
+
+          officer:
+            value("officer"),
+
+          phone:
+            value("stationPhone"),
+
+          address:
+            value("stationAddress")
+
+        },
+
+        victim:{
+
+          name:
+            value("victimName"),
+
+          age:
+            value("victimAge"),
+
+          gender:
+            value("victimGender"),
+
+          phone:
+            value("victimPhone"),
+
+          email:
+            value("victimEmail"),
+
+          address:
+            value("victimAddress"),
+
+          emergencyName:
+            value("emergencyName"),
+
+          emergencyPhone:
+            value("emergencyPhone")
+
+        },
+
+        incident:{
+
+          date:
+            value("incidentDate"),
+
+          time:
+            value("incidentTime"),
+
+          location:
+            value("incidentLocation"),
+
+          type:
+            value("crimeType") ||
+            "Other",
+
+          description:
+            value("description")
+
+        },
+
+        location:{
+
+          latitude:
+            value("latitude"),
+
+          longitude:
+            value("longitude"),
+
+          landmark:
+            value("landmark")
+
+        },
+
+        evidence:
+          value("evidence"),
+
+        assignedOfficer:
+          value("assignedOfficer"),
+
+        status:
+          value("caseStatus"),
+
+        remarks:
+          value("remarks"),
+
+        audio:
+          pendingAudio
+            ? {
+                name:pendingAudio.name,
+                type:pendingAudio.type,
+                data:pendingAudio.data
+              }
+            : null
+
+      };
+
+
+      r.push(data);
+
+
+      if(!saveRecords(r)){
+
+        return;
+
+      }
+
+
+      document.getElementById(
+        "submitStatus"
+      ).innerHTML =
+
+        "<b>✅ FIR registered successfully.</b><br>" +
+        "Your FIR Number:<br>" +
+        "<span class='fir-id'>" +
+        escapeHtml(number) +
+        "</span>";
+
+
+      alert(
+        "FIR registered successfully.\n\nFIR Number: " +
+        number
+      );
+
+
+      event.target.reset();
+
+      pendingAudio = null;
+
+      clearAudioPreview();
+
+      setDefaultDate();
+
+      setIncidentDate();
+
+      updateStats();
+
+    }
+  );
+
+
+function value(id){
+
+  return document
+    .getElementById(id)
+    .value
+    .trim();
+
+}
+
+
+/* =========================================================
+   ADMIN LOGIN
+========================================================= */
+
+function adminLogin(){
+
+  const station =
+    value("loginStation")
+      .toUpperCase();
+
+
+  const user =
+    value("loginUser");
+
+
+  const pass =
+    document.getElementById(
+      "loginPass"
+    ).value;
+
+
+  const status =
+    document.getElementById(
+      "loginStatus"
+    );
+
+
+  if(
+    FIR_CREDENTIALS[station] &&
+    user.toLowerCase() === "admin" &&
+    pass === FIR_CREDENTIALS[station]
+  ){
+
+    currentAdminStationCode =
+      station;
+
+
+    document.getElementById(
+      "adminLoginBox"
+    ).style.display =
+      "none";
+
+
+    document.getElementById(
+      "adminDashboard"
+    ).style.display =
+      "block";
+
+
+    status.textContent =
+      "Login successful.";
+
+    status.style.color =
+      "var(--green)";
+
+
+    renderTable();
+
+    updateStats();
+
+  }else{
+
+    status.textContent =
+      "Invalid station code, username or password.";
+
+    status.style.color =
+      "var(--red)";
+
+  }
+
+}
+
+
+function adminLogout(){
+
+  currentAdminStationCode =
+    null;
+
+
+  document.getElementById(
+    "adminDashboard"
+  ).style.display =
+    "none";
+
+
+  document.getElementById(
+    "adminLoginBox"
+  ).style.display =
+    "flex";
+
+
+  document.getElementById(
+    "loginStation"
+  ).value = "";
+
+
+  document.getElementById(
+    "loginUser"
+  ).value = "";
+
+
+  document.getElementById(
+    "loginPass"
+  ).value = "";
+
+
+  updateStats();
+
+}
+
+
+/* =========================================================
+   ADMIN RECORDS
+========================================================= */
+
+function getAdminRecords(){
+
+  if(!currentAdminStationCode){
+
+    return [];
+
+  }
+
+
+  return records().filter(
+    x =>
+      String(
+        x.station?.code || ""
+      )
+      .toUpperCase() ===
+      currentAdminStationCode
+  );
+
+}
+
+
+function renderTable(){
+
+  const body =
+    document.getElementById(
+      "firTable"
+    );
+
+
+  const r =
+    getAdminRecords();
+
+
+  if(!r.length){
+
+    body.innerHTML =
+      "<tr>" +
+      "<td colspan='7' class='empty'>" +
+      "No FIR records available for this police station." +
+      "</td>" +
+      "</tr>";
+
+    return;
+
+  }
+
+
+  body.innerHTML =
+    r.map(
+      x => `
+
+      <tr>
+
+        <td>
+          <b>${escapeHtml(x.firNumber)}</b>
+        </td>
+
+        <td>
+          ${escapeHtml(x.victim?.name)}
+        </td>
+
+        <td>
+          ${escapeHtml(x.station?.name)}
+        </td>
+
+        <td>
+          ${escapeHtml(x.incident?.type)}
+        </td>
+
+        <td>
+          ${escapeHtml(x.incident?.date)}
+        </td>
+
+        <td>
+
+          <select
+            onchange="changeStatusByFIR(
+              '${encodeURIComponent(x.firNumber)}',
+              this.value
+            )"
+          >
+
+            ${
+              [
+                "Registered",
+                "Pending Investigation",
+                "Under Investigation",
+                "Closed"
+              ]
+              .map(
+                s => `
+                  <option
+                    value="${escapeHtml(s)}"
+                    ${
+                      x.status === s
+                        ? "selected"
+                        : ""
+                    }
+                  >
+                    ${escapeHtml(s)}
+                  </option>
+                `
+              )
+              .join("")
+            }
+
+          </select>
+
+        </td>
+
+        <td>
+
+          <button
+            class="btn secondary"
+            onclick="viewFIRByNumber(
+              '${encodeURIComponent(x.firNumber)}'
+            )"
+          >
+            View
+          </button>
+
+          <button
+            class="btn danger"
+            onclick="resetParticularFIRByNumber(
+              '${encodeURIComponent(x.firNumber)}'
+            )"
+          >
+            Delete
+          </button>
+
+        </td>
+
+      </tr>
+
+    `
+    )
+    .join("");
+
+}
+
+
+function findAdminFIR(encodedNumber){
+
+  const number =
+    decodeURIComponent(
+      encodedNumber
+    );
+
+
+  return getAdminRecords()
+    .find(
+      x =>
+        x.firNumber === number
+    );
+
+}
+
+
+function changeStatusByFIR(
+  encodedNumber,
+  status
+){
+
+  const target =
+    findAdminFIR(
+      encodedNumber
+    );
+
+
+  if(!target)
+    return;
+
+
+  const all =
+    records();
+
+
+  const index =
+    all.findIndex(
+      x =>
+        x.firNumber ===
+        target.firNumber
+    );
+
+
+  if(index === -1)
+    return;
+
+
+  all[index].status =
+    status;
+
+
+  saveRecords(all);
+
+  renderTable();
+
+  updateStats();
+
+}
+
+
+function resetAllFIR(){
+
+  if(!currentAdminStationCode)
+    return;
+
+
+  const stationRecords =
+    getAdminRecords();
+
+
+  if(!stationRecords.length){
+
+    alert(
+      "No FIR records available."
+    );
+
+    return;
+
+  }
+
+
+  if(
+    confirm(
+      "Delete all FIR records for " +
+      currentAdminStationCode +
+      "?"
+    )
+  ){
+
+    const remaining =
+      records().filter(
+        x =>
+          String(
+            x.station?.code || ""
+          ).toUpperCase() !==
+          currentAdminStationCode
+      );
+
+
+    saveRecords(remaining);
+
+    renderTable();
+
+    updateStats();
+
+    alert(
+      "All station FIR records removed."
+    );
+
+  }
+
+}
+
+
+function resetParticularFIRByNumber(
+  encodedNumber
+){
+
+  const target =
+    findAdminFIR(
+      encodedNumber
+    );
+
+
+  if(!target)
+    return;
+
+
+  if(
+    !confirm(
+      "Delete FIR " +
+      target.firNumber +
+      "?"
+    )
+  ){
+
+    return;
+
+  }
+
+
+  const remaining =
+    records().filter(
+      x =>
+        x.firNumber !==
+        target.firNumber
+    );
+
+
+  saveRecords(remaining);
+
+  renderTable();
+
+  updateStats();
+
+}
+
+
+/* =========================================================
+   FIR DETAILS
+========================================================= */
+
+function viewFIRByNumber(
+  encodedNumber
+){
+
+  const target =
+    findAdminFIR(
+      encodedNumber
+    );
+
+
+  if(target){
+
+    viewFIRObject(target);
+
+  }
+
+}
+
+
+function viewFIRObject(x){
+
+  document.getElementById(
+    "modalContent"
+  ).innerHTML = `
+
+    <p class="fir-id">
+      ${escapeHtml(x.firNumber)}
+    </p>
+
+    <p class="small">
+      Registered:
+      ${new Date(x.createdAt)
+        .toLocaleString("en-IN")}
+    </p>
+
+
+    <div class="grid">
+
+      <div>
+
+        <h4>Police Station</h4>
+
+        <p>
+
+          ${escapeHtml(x.station.name)}
+          <br>
+
+          Code:
+          ${escapeHtml(x.station.code)}
+          <br>
+
+          District:
+          ${escapeHtml(x.station.district)}
+          <br>
+
+          State:
+          ${escapeHtml(x.station.state)}
+          <br>
+
+          Address:
+          ${escapeHtml(x.station.address)}
+
+        </p>
+
+      </div>
+
+
+      <div>
+
+        <h4>Victim / Complainant</h4>
+
+        <p>
+
+          Name:
+          ${escapeHtml(x.victim.name)}
+          <br>
+
+          Age:
+          ${escapeHtml(x.victim.age || "N/A")}
+          <br>
+
+          Gender:
+          ${escapeHtml(x.victim.gender)}
+          <br>
+
+          Phone:
+          ${escapeHtml(x.victim.phone)}
+          <br>
+
+          Email:
+          ${escapeHtml(x.victim.email || "N/A")}
+          <br>
+
+          Address:
+          ${escapeHtml(x.victim.address)}
+
+        </p>
+
+      </div>
+
+
+      <div>
+
+        <h4>Incident</h4>
+
+        <p>
+
+          Type:
+          ${escapeHtml(x.incident.type)}
+          <br>
+
+          Date:
+          ${escapeHtml(x.incident.date)}
+          <br>
+
+          Time:
+          ${escapeHtml(x.incident.time || "N/A")}
+          <br>
+
+          Location:
+          ${escapeHtml(x.incident.location)}
+          <br>
+
+          Description:
+          ${escapeHtml(x.incident.description)}
+
+        </p>
+
+      </div>
+
+
+      <div>
+
+        <h4>Investigation</h4>
+
+        <p>
+
+          Status:
+          <b>${escapeHtml(x.status)}</b>
+
+          <br>
+
+          Officer:
+          ${escapeHtml(
+            x.assignedOfficer ||
+            "Not assigned"
+          )}
+
+          <br>
+
+          Evidence:
+          ${escapeHtml(
+            x.evidence ||
+            "Not provided"
+          )}
+
+          <br>
+
+          Landmark:
+          ${escapeHtml(
+            x.location?.landmark ||
+            "N/A"
+          )}
+
+          <br>
+
+          GPS:
+          ${escapeHtml(
+            x.location?.latitude ||
+            "N/A"
+          )}
+          ,
+          ${escapeHtml(
+            x.location?.longitude ||
+            "N/A"
+          )}
+
+          <br>
+
+          Remarks:
+          ${escapeHtml(
+            x.remarks ||
+            "N/A"
+          )}
+
+        </p>
+
+      </div>
+
+
+      <div>
+
+        <h4>Audio Evidence</h4>
+
+        ${
+          x.audio?.data
+          ?
+          `
+            <audio
+              controls
+              style="width:100%"
+              src="${x.audio.data}"
+            ></audio>
+
+            <p class="small">
+              ${escapeHtml(
+                x.audio.name ||
+                "Recorded audio"
+              )}
+            </p>
+          `
+          :
+          `
+            <p class="small">
+              No audio attached.
+            </p>
+          `
+        }
+
+      </div>
+
+    </div>
+
+  `;
+
+
+  document
+    .getElementById("detailModal")
+    .classList.add("show");
+
+}
+
+
+function closeModal(){
+
+  document
+    .getElementById("detailModal")
+    .classList.remove("show");
+
+}
+
+
+document
+  .getElementById("detailModal")
+  .addEventListener(
+    "click",
+    function(event){
+
+      if(
+        event.target === this
+      ){
+
+        closeModal();
+
+      }
+
+    }
+  );
+
+
+/* =========================================================
+   FIR TRACKING
+========================================================= */
+
+function trackFIR(){
+
+  const n =
+    value("trackNumber")
+      .toUpperCase();
+
+
+  const box =
+    document.getElementById(
+      "trackResult"
+    );
+
+
+  const x =
+    records().find(
+      item =>
+        item.firNumber === n
+    );
+
+
+  if(!x){
+
+    box.innerHTML = `
+
+      <div
+        class="status"
+        style="color:#c93636"
+      >
+        ❌ FIR not found.
+      </div>
+
+    `;
+
+    return;
+
+  }
+
+
+  box.innerHTML = `
+
+    <div
+      class="card"
+      style="margin-top:18px"
+    >
+
+      <h3>
+        ${escapeHtml(x.firNumber)}
+      </h3>
+
+      <p>
+        <b>Police Station:</b>
+        ${escapeHtml(x.station.name)}
+      </p>
+
+      <p>
+        <b>Victim:</b>
+        ${escapeHtml(x.victim.name)}
+      </p>
+
+      <p>
+        <b>Incident:</b>
+        ${escapeHtml(x.incident.type)}
+      </p>
+
+      <p>
+        <b>Location:</b>
+        ${escapeHtml(x.incident.location)}
+      </p>
+
+      <p>
+        <b>Status:</b>
+
+        <span class="badge">
+          ${escapeHtml(x.status)}
+        </span>
+
+      </p>
+
+      <p>
+        <b>Registered:</b>
+        ${new Date(x.createdAt)
+          .toLocaleString("en-IN")}
+      </p>
+
+    </div>
+
+  `;
+
+}
+
+
+/* =========================================================
+   AUDIO RECORDING
+========================================================= */
+
+let mediaRecorder = null;
+let audioChunks = [];
+let pendingAudio = null;
+
+
+const startRecordingBtn =
+  document.getElementById(
+    "startRecording"
+  );
+
+const stopRecordingBtn =
+  document.getElementById(
+    "stopRecording"
+  );
+
+const audioUpload =
+  document.getElementById(
+    "audioUpload"
+  );
+
+const recordingStatus =
+  document.getElementById(
+    "recordingStatus"
+  );
+
+const audioPreview =
+  document.getElementById(
+    "audioPreview"
+  );
+
+const audioStatus =
+  document.getElementById(
+    "audioStatus"
+  );
+
+
+function blobToDataURL(blob){
+
+  return new Promise(
+    (resolve,reject)=>{
+
+      const reader =
+        new FileReader();
+
+      reader.onload =
+        () =>
+          resolve(
+            reader.result
+          );
+
+      reader.onerror =
+        reject;
+
+      reader.readAsDataURL(blob);
+
+    }
+  );
+
+}
+
+
+function showAudioPreview(
+  data,
+  name
+){
+
+  audioPreview.innerHTML = `
+
+    <div class="audio-item">
+
+      <b>
+        ${escapeHtml(name)}
+      </b>
+
+      <br>
+
+      <audio
+        controls
+        style="width:100%;margin-top:8px"
+        src="${data}"
+      ></audio>
+
+    </div>
+
+  `;
+
+
+  audioStatus.textContent =
+    "Audio attached and ready.";
+
+}
+
+
+function clearAudioPreview(){
+
+  audioPreview.innerHTML = "";
+
+  audioStatus.textContent =
+    "No audio attached.";
+
+  recordingStatus.textContent =
+    "Ready";
+
+  recordingStatus.className =
+    "badge";
+
+}
+
+
+startRecordingBtn.onclick =
+async function(){
+
+  if(
+    !navigator.mediaDevices ||
+    !navigator.mediaDevices.getUserMedia
+  ){
+
+    audioStatus.textContent =
+      "Audio recording is not supported.";
+
+    return;
+
+  }
+
+
+  try{
+
+    const stream =
+      await navigator.mediaDevices
+        .getUserMedia({
+          audio:true
+        });
+
+
+    audioChunks = [];
+
+
+    mediaRecorder =
+      new MediaRecorder(
+        stream
+      );
+
+
+    mediaRecorder.ondataavailable =
+      event => {
+
+        if(event.data.size){
+
+          audioChunks.push(
+            event.data
+          );
+
+        }
+
+      };
+
+
+    mediaRecorder.onstop =
+    async function(){
+
+      stream
+        .getTracks()
+        .forEach(
+          track =>
+            track.stop()
+        );
+
+
+      const blob =
+        new Blob(
+          audioChunks,
+          {
+            type:
+              mediaRecorder.mimeType ||
+              "audio/webm"
+          }
+        );
+
+
+      if(
+        blob.size >
+        15 * 1024 * 1024
+      ){
+
+        audioStatus.textContent =
+          "Recording is too large.";
+
+        return;
+
+      }
+
+
+      const data =
+        await blobToDataURL(
+          blob
+        );
+
+
+      pendingAudio = {
+
+        name:
+          "FIR voice recording.webm",
+
+        type:
+          blob.type,
+
+        data:data
+
+      };
+
+
+      showAudioPreview(
+        data,
+        pendingAudio.name
+      );
+
+
+      recordingStatus.textContent =
+        "Recording saved";
+
+    };
+
+
+    mediaRecorder.start();
+
+
+    recordingStatus.textContent =
+      "● Recording...";
+
+    recordingStatus.className =
+      "recording";
+
+
+    startRecordingBtn.disabled =
+      true;
+
+    stopRecordingBtn.disabled =
+      false;
+
+  }catch(error){
+
+    recordingStatus.textContent =
+      "Microphone blocked";
+
+    audioStatus.textContent =
+      "Allow microphone permission.";
+
+  }
+
+};
+
+
+stopRecordingBtn.onclick =
+function(){
+
+  if(
+    mediaRecorder &&
+    mediaRecorder.state !==
+    "inactive"
+  ){
+
+    mediaRecorder.stop();
+
+  }
+
+
+  startRecordingBtn.disabled =
+    false;
+
+  stopRecordingBtn.disabled =
+    true;
+
+};
+
+
+audioUpload.onchange =
+async function(){
+
+  const file =
+    audioUpload.files[0];
+
+
+  if(!file)
+    return;
+
+
+  if(
+    !file.type.startsWith("audio/")
+  ){
+
+    audioStatus.textContent =
+      "Please select an audio file.";
+
+    audioUpload.value = "";
+
+    return;
+
+  }
+
+
+  if(
+    file.size >
+    15 * 1024 * 1024
+  ){
+
+    audioStatus.textContent =
+      "Audio file must be under 15 MB.";
+
+    audioUpload.value = "";
+
+    return;
+
+  }
+
+
+  const data =
+    await blobToDataURL(
+      file
+    );
+
+
+  pendingAudio = {
+
+    name:file.name,
+
+    type:file.type,
+
+    data:data
+
+  };
+
+
+  showAudioPreview(
+    data,
+    file.name
+  );
+
+};
+
+
+/* =========================================================
+   STATION RENDERING
+========================================================= */
+
+function renderStations(){
+
+  const container =
+    document.getElementById(
+      "stationGrid"
+    );
+
+
+  container.innerHTML =
+    stations
+      .map(
+        s => `
+
+          <div class="card station-card">
+
+            <h3>
+              ${escapeHtml(s[0])}
+            </h3>
+
+            <p class="small">
+              Area:
+              ${escapeHtml(s[2])},
+              Lucknow
+            </p>
+
+            <p style="margin:10px 0">
+
+              <b>Demo Code:</b>
+              ${escapeHtml(s[1])}
+
+            </p>
+
+            <button
+              class="btn primary"
+              onclick="
+                selectStation(
+                  '${escapeHtml(s[0])}',
+                  '${escapeHtml(s[1])}',
+                  'Lucknow',
+                  'Uttar Pradesh'
+                )
+              "
+            >
+              Use This Station
+            </button>
+
+          </div>
+
+        `
+      )
+      .join("");
+
+}
+
+
+/* =========================================================
+   DATE
+========================================================= */
+
+function setDefaultDate(){
+
+  const date =
+    new Date(
+      Date.now() -
+      new Date()
+        .getTimezoneOffset() *
+      60000
+    )
+    .toISOString()
+    .slice(0,16);
+
+
+  document.getElementById(
+    "firDate"
+  ).value = date;
+
+}
+
+
+function setIncidentDate(){
+
+  document.getElementById(
+    "incidentDate"
+  ).value =
+    new Date()
+      .toISOString()
+      .split("T")[0];
+
+}
+
+
+/* =========================================================
+   SECURITY HELPERS
+========================================================= */
+
+function escapeHtml(value){
+
+  return String(
+    value ?? ""
+  ).replace(
+    /[&<>"']/g,
+    char => ({
+
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+
+    })[char]
+  );
+
+}
+
+
+/* =========================================================
+   RIYA AI
+========================================================= */
+
+(function initRiya(){
+
+  const $ =
+    id =>
+      document.getElementById(id);
+
+
+  const launcher =
+    $("riyaLauncher");
+
+  const panel =
+    $("riyaChat");
+
+  const close =
+    $("riyaClose");
+
+  const form =
+    $("riyaForm");
+
+  const input =
+    $("riyaInput");
+
+  const messages =
+    $("riyaMessages");
+
+  const quick =
+    $("riyaQuick");
+
+  const status =
+    $("riyaStatus");
+
+  const settings =
+    $("riyaSettings");
+
+  const endpointInput =
+    $("riyaEndpoint");
+
+  const mic =
+    $("riyaMic");
+
+  const languageSelect =
+    $("riyaLanguage");
+
+  const voiceToggle =
+    $("riyaVoiceEnabled");
+
+  const speechAvailable =
+    "speechSynthesis" in window &&
+    "SpeechSynthesisUtterance" in window;
+
+  let autoSpeak =
+    localStorage.getItem(
+      "riya_voice_enabled"
+    ) === "true";
+
+  let answerLanguage =
+    localStorage.getItem(
+      "riya_answer_language"
+    ) === "hi"
+      ? "hi"
+      : "en";
+
+
+  const RIYA_CONFIG = {
+
+    endpoint:
+      localStorage.getItem(
+        "riya_ai_endpoint"
+      ) || "",
+
+    wikipedia:true,
+
+    duckduckgo:true,
+
+    maxHistory:10
+
+  };
+
+
+  const history = [];
+
+  voiceToggle.checked =
+    autoSpeak;
+
+  voiceToggle.disabled =
+    !speechAvailable;
+
+  voiceToggle.title =
+    speechAvailable
+      ? "Automatically read chatbot answers aloud"
+      : "Speech output is not supported in this browser";
+
+  voiceToggle.addEventListener(
+    "change",
+    () => {
+
+      autoSpeak =
+        voiceToggle.checked;
+
+      localStorage.setItem(
+        "riya_voice_enabled",
+        String(autoSpeak)
+      );
+
+      if(!autoSpeak && speechAvailable){
+
+        window.speechSynthesis.cancel();
+
+      }
+
+      setStatus(
+        autoSpeak
+          ? answerLanguage === "hi"
+            ? "हिंदी उत्तर आवाज़ में पढ़े जाएँगे"
+            : "Answers will be read aloud in English"
+          : answerLanguage === "hi"
+            ? "आवाज़ में उत्तर बंद"
+            : "Spoken answers off"
+      );
+
+    }
+  );
+
+
+  const predefinedQuestions = {
+    fir:
+      "How do I file an FIR?",
+    track:
+      "How can I track my FIR?",
+    cyber:
+      "How do I report cybercrime?",
+    complaint:
+      "What should I include in my complaint?",
+    rights:
+      "What are my rights when filing an FIR in India?",
+    "financial-cyber":
+      "How do I report financial cyber fraud in India?"
+  };
+
+
+  languageSelect.value =
+    answerLanguage;
+
+
+  languageSelect.addEventListener(
+    "change",
+    () => {
+
+      answerLanguage =
+        languageSelect.value === "hi"
+          ? "hi"
+          : "en";
+
+      localStorage.setItem(
+        "riya_answer_language",
+        answerLanguage
+      );
+
+      input.placeholder =
+        answerLanguage === "hi"
+          ? "प्रातियुष से कुछ पूछें..."
+          : "Ask Pratiyush anything...";
+
+      const welcome =
+        $("riyaWelcome");
+
+      if(welcome){
+
+        welcome.textContent =
+          answerLanguage === "hi"
+            ? "नमस्ते! 👋 मैं प्रतियुष AI हूँ। मैं FIR, शिकायत, साइबर अपराध, आपातकालीन सहायता और इस वेबसाइट के उपयोग में मदद कर सकता हूँ। अपना प्रश्न हिंदी में पूछें। कृपया OTP, UPI PIN, पासवर्ड या अनावश्यक निजी जानकारी साझा न करें।"
+            : "Hello! 👋 I’m Pratiyush AI. I can help with FIR information, complaint preparation, cybercrime reporting, emergency guidance, and using this website. Ask in English or Hindi. Please don’t share OTPs, UPI PINs, passwords, or unnecessary personal details.";
+
+      }
+
+      setStatus(
+        answerLanguage === "hi"
+          ? "उत्तर की भाषा: हिन्दी"
+          : "Answer language: English"
+      );
+
+    }
+  );
+
+  languageSelect.dispatchEvent(
+    new Event("change")
+  );
+
+
+  window.openRiya =
+    function(){
+
+      panel.classList.add("open");
+
+      setTimeout(
+        () =>
+          input.focus(),
+        100
+      );
+
+    };
+
+
+  launcher.addEventListener(
+    "click",
+    () => {
+
+      panel.classList.toggle(
+        "open"
+      );
+
+    }
+  );
+
+
+  close.addEventListener(
+    "click",
+    () =>
+      panel.classList.remove(
+        "open"
+      )
+  );
+
+
+  function setStatus(text){
+
+    status.textContent =
+      text;
+
+  }
+
+  function speakAnswer(text, language){
+
+    if(!speechAvailable){
+
+      setStatus(
+        answerLanguage === "hi"
+          ? "इस ब्राउज़र में आवाज़ उपलब्ध नहीं है"
+          : "Speech output is not supported in this browser"
+      );
+
+      return;
+
+    }
+
+
+    const spokenText =
+      String(text || "")
+        .trim();
+
+    if(!spokenText)
+      return;
+
+
+    window.speechSynthesis.cancel();
+
+
+    const utterance =
+      new SpeechSynthesisUtterance(
+        spokenText
+      );
+
+    const voiceLanguage =
+      language === "hi"
+        ? "hi-IN"
+        : "en-IN";
+
+    utterance.lang =
+      voiceLanguage;
+
+    utterance.rate =
+      1;
+
+    utterance.pitch =
+      1;
+
+    const matchingVoice =
+      window.speechSynthesis
+        .getVoices()
+        .find(
+          voice =>
+            voice.lang.toLowerCase() ===
+              voiceLanguage.toLowerCase()
+        ) ||
+      window.speechSynthesis
+        .getVoices()
+        .find(
+          voice =>
+            voice.lang.toLowerCase()
+              .startsWith(
+                language === "hi"
+                  ? "hi"
+                  : "en"
+              )
+        );
+
+    if(matchingVoice){
+
+      utterance.voice =
+        matchingVoice;
+
+    }
+
+
+    utterance.onerror =
+      () => {
+
+        setStatus(
+          answerLanguage === "hi"
+            ? "आवाज़ चलाने में समस्या हुई"
+            : "Could not play the spoken answer"
+        );
+
+      };
+
+
+    window.speechSynthesis.speak(
+      utterance
+    );
+
+    setStatus(
+      language === "hi"
+        ? "हिंदी उत्तर पढ़ा जा रहा है..."
+        : "Reading the English answer..."
+    );
+
+  }
+
+
+  function addMessage(
+    text,
+    type,
+    source,
+    image
+  ){
+
+    const bubble =
+      document.createElement(
+        "div"
+      );
+
+
+    bubble.className =
+      "riya-msg " +
+      type;
+
+    bubble.lang =
+      type === "bot" && answerLanguage === "hi"
+        ? "hi"
+        : "en";
+
+
+    String(text)
+      .trim()
+      .split(/\r?\n[ \t]*\r?\n+/)
+      .map(
+        paragraph =>
+          paragraph
+            .replace(/[ \t]*\r?\n[ \t]*/g," ")
+            .replace(/[ \t]+/g," ")
+            .trim()
+      )
+      .filter(Boolean)
+      .forEach(
+        paragraph => {
+
+          const element =
+            document.createElement(
+              "p"
+            );
+
+
+          element.textContent =
+            paragraph;
+
+
+          bubble.appendChild(
+            element
+          );
+
+        }
+      );
+
+    const spokenText =
+      bubble.textContent.trim();
+
+    if(
+      type === "bot" &&
+      spokenText
+    ){
+
+      const speakButton =
+        document.createElement(
+          "button"
+        );
+
+
+      speakButton.className =
+        "riya-speak";
+
+      speakButton.type =
+        "button";
+
+      speakButton.textContent =
+        answerLanguage === "hi"
+          ? "🔊 उत्तर सुनें"
+          : "🔊 Listen";
+
+      speakButton.setAttribute(
+        "aria-label",
+        answerLanguage === "hi"
+          ? "इस उत्तर को हिंदी में सुनें"
+          : "Listen to this answer in English"
+      );
+
+      speakButton.addEventListener(
+        "click",
+        () =>
+          speakAnswer(
+            spokenText,
+            bubble.lang
+          )
+      );
+
+      bubble.appendChild(
+        speakButton
+      );
+
+      if(autoSpeak){
+
+        speakAnswer(
+          spokenText,
+          answerLanguage
+        );
+
+      }
+
+    }
+
+    const imageUrl =
+      safeImageUrl(image);
+
+    if(imageUrl){
+
+      const preview =
+        document.createElement(
+          "img"
+        );
+
+
+      preview.className =
+        "riya-answer-image";
+
+      preview.src =
+        imageUrl;
+
+      preview.alt =
+        "Image related to this answer";
+
+      preview.loading =
+        "lazy";
+
+      preview.referrerPolicy =
+        "no-referrer";
+
+      preview.addEventListener(
+        "error",
+        () => preview.remove(),
+        { once:true }
+      );
+
+
+      bubble.appendChild(
+        preview
+      );
+
+    }
+
+
+    if(source){
+
+      const box =
+        document.createElement(
+          "div"
+        );
+
+
+      box.className =
+        "riya-source";
+
+
+      box.innerHTML =
+        source;
+
+
+      bubble.appendChild(
+        box
+      );
+
+    }
+
+
+    messages.appendChild(
+      bubble
+    );
+
+
+    messages.scrollTop =
+      messages.scrollHeight;
+
+
+    return bubble;
+
+  }
+
+
+  function addTyping(){
+
+    const bubble =
+      document.createElement(
+        "div"
+      );
+
+
+    bubble.className =
+      "riya-msg bot";
+
+
+    bubble.id =
+      "riyaTyping";
+
+
+    bubble.innerHTML =
+      `
+        <span class="riya-typing">
+          <i></i><i></i><i></i>
+          Pratiyush is thinking...
+        </span>
+      `;
+
+
+    messages.appendChild(
+      bubble
+    );
+
+
+    messages.scrollTop =
+      messages.scrollHeight;
+
+  }
+
+
+  function removeTyping(){
+
+    const t =
+      $("riyaTyping");
+
+    if(t)
+      t.remove();
+
+  }
+
+
+  function safeUrl(url){
+
+    try{
+
+      const x =
+        new URL(url);
+
+      if(
+        x.protocol === "http:" ||
+        x.protocol === "https:"
+      ){
+
+        return x.href;
+
+      }
+
+    }catch(e){}
+
+
+    return "#";
+
+  }
+
+  function safeImageUrl(url){
+
+    const validated =
+      safeUrl(url);
+
+    if(
+      validated === "#" ||
+      !validated.startsWith("https://")
+    ){
+
+      return "";
+
+    }
+
+
+    return validated;
+
+  }
+
+
+  function searchUrl(q){
+
+    return (
+      "https://www.google.com/search?q=" +
+      encodeURIComponent(q)
+    );
+
+  }
+
+
+  function localSource(q){
+
+    const text =
+      q.toLowerCase();
+
+
+    if(
+      /cyber|1930|fraud|scam|phishing|साइबर|ठगी/
+        .test(text)
+    ){
+
+      return (
+        '<a href="https://cybercrime.gov.in/" ' +
+        'target="_blank" rel="noopener noreferrer">' +
+        'National Cyber Crime Reporting Portal' +
+        '</a>'
+      );
+
+    }
+
+
+    if(
+      /emergency|urgent|danger|112|आपात|खतरा/
+        .test(text)
+    ){
+
+      return (
+        '<a href="https://112.gov.in/" ' +
+        'target="_blank" rel="noopener noreferrer">' +
+        'Emergency Response Support System (112)' +
+        '</a>'
+      );
+
+    }
+
+
+    if(
+      /right|rights|zero fir|refuse|fir.*copy|adhikar|अधिकार|जीरो एफआईआर|ज़ीरो एफआईआर/
+        .test(text)
+    ){
+
+      return (
+        '<a href="https://www.indiacode.nic.in/" ' +
+        'target="_blank" rel="noopener noreferrer">' +
+        'India Code · official legislation portal' +
+        '</a>'
+      );
+
+    }
+
+
+    return null;
+
+  }
+
+
+  function localAnswer(q, topic){
+
+    const matchedQuestion =
+      predefinedQuestions[topic] ||
+      q;
+
+    const text =
+      matchedQuestion.toLowerCase();
+
+
+    const recs =
+      records();
+
+    if(answerLanguage === "hi"){
+
+      return localAnswerHindi(
+        text,
+        recs
+      );
+
+    }
+
+
+    if(
+      /^(hi|hello|hey|namaste|नमस्ते|हेलो)\b/
+        .test(text)
+    ){
+
+      return `
+        Namaste! 😊 Main Pratiyush AI hoon.
+
+        Aap FIR registration, FIR tracking,
+        India mein citizen rights, emergency help,
+        cybercrime reporting, complaint writing,
+        police stations aur website features ke baare mein
+        Hindi ya English mein pooch sakte hain.
+
+        Apna sawal thoda detail mein likhein—jaise incident
+        kab aur kahan hua, ya aapko kis step mein madad chahiye.
+        OTP, UPI PIN, password ya unnecessary personal details
+        yahan share na karein. State/UT ke hisaab se services
+        alag ho sakti hain.
+      `;
+
+    }
+
+
+    if(
+      /emergency|urgent|danger|immediate|आपात|खतरा/
+        .test(text)
+    ){
+
+      return `
+        Agar immediate danger hai,
+        chatbot ka wait na karein.
+
+        India mein police, fire ya medical emergency ke liye
+        112 par call karein. Safe jagah par jaiye aur nearby
+        trusted person ko inform karein.
+
+        Call par apni location, emergency ka type, affected
+        logon ki sankhya aur callback number jitna ho sake
+        clearly batayein. Agar call karna safe nahi hai, kisi
+        trusted person se call karne ko kahen. Yeh chatbot
+        emergency services ka substitute nahi hai.
+      `;
+    }
+
+
+    if(
+      /1930|financial cyber|cyber.*fraud|fraud.*cyber|upi.*fraud|online.*fraud|पैस.*ठगी|साइबर.*ठगी/
+        .test(text)
+    ){
+
+      return `
+        India mein financial cyber fraud hote hi 1930 par
+        jaldi call karein, phir official portal
+        https://cybercrime.gov.in par complaint submit karein.
+
+        Transaction/UTR ID, time, amount, bank/wallet details
+        aur screenshots sambhal kar rakhein. Complaint/reference
+        number note karein aur apne bank, wallet ya payment
+        provider ko unke official app/website/phone number se
+        turant inform karke account/card ko secure karne ke
+        steps poochhein.
+
+        Kisi caller ko OTP, UPI PIN, CVV, password ya screen
+        sharing/remote access na dein—even if they claim to be
+        police or bank staff. Sirf official reporting channels
+        use karein aur evidence delete na karein.
+      `;
+
+    }
+
+
+    if(
+      /cyber|online fraud|upi|phishing|hacked|scam|साइबर|ऑनलाइन ठगी/
+        .test(text)
+    ){
+
+      return `
+        Cybercrime ke liye official cybercrime reporting
+        portal https://cybercrime.gov.in par report karein.
+        Financial cyber fraud ke liye 1930 par jaldi call karein.
+
+        Screenshots, transaction IDs, phone numbers, profile
+        links, emails aur messages ko date/time ke saath preserve
+        karein. Financial loss hua ho to bank/payment provider
+        ko bhi unke official channel se turant contact karein
+        aur complaint reference number sambhal kar rakhein.
+
+        OTP, UPI PIN, password aur CVV share na karein.
+        Unknown links na kholein aur suspected scammer ko aur
+        paise na bhejein. Immediate physical danger mein 112
+        par contact karein.
+      `;
+    }
+
+
+    if(
+      /right|rights|zero fir|police refuse|refuse.*fir|fir.*refus|fir.*copy|free.*copy|adhikar|अधिकार|जीरो एफआईआर|ज़ीरो एफआईआर/
+        .test(text)
+    ){
+
+      return `
+        General information for India: BNSS Section 173 allows
+        information about a cognizable offence to be given to a
+        police station irrespective of where the offence occurred
+        (often called a Zero FIR). Information given electronically
+        must be signed within 3 days, and the informant or victim is
+        entitled to a free copy of the recorded information.
+
+        Apni baat ko facts aur timeline ke saath batayein; available
+        messages, documents, photos ya witness details ka zikr karein
+        aur jama kiye gaye papers/complaint ki acknowledgement ya
+        reference details maangein. Jo baat confirm nahi hai use
+        fact ki tarah likhne ke bajay clearly uncertain batayein.
+
+        If a station declines to record it, the law provides further
+        escalation routes, including the Superintendent of Police.
+        Official procedure aur facts ke mutabik next step alag ho
+        sakta hai, isliye kisi qualified lawyer ya legal-aid service
+        se apne case par salah lein.
+      `;
+
+    }
+
+
+    if(
+      /file.*fir|fir.*file|register.*fir|fir kaise|एफआईआर|प्राथमिकी/
+        .test(text)
+    ){
+
+      return `
+        FIR/complaint preparation mein incident ka
+        kya, kab, kahan, kaise aur kis se sambandhit
+        factual details clearly likhein.
+
+        Ek useful order: incident ki date/time aur exact place;
+        ghatna ka chronological description; involved logon ki
+        pehchan (agar maloom ho); witnesses; chot ya nuksan; aur
+        available documents, photos, messages ya transaction
+        references. Original evidence ko edit/delete na karein
+        aur copies ka backup rakhein.
+
+        India mein cognizable offence ki information kisi bhi
+        police station ko di ja sakti hai (Zero FIR); recorded
+        information ki free copy maangein. Apni submission ki
+        acknowledgement/reference details bhi sambhal kar rakhein.
+        Har complaint FIR nahi hoti; applicable procedure facts
+        aur current law par depend karta hai. Official police,
+        lawyer ya legal-aid channel se verify karein.
+      `;
+
+    }
+
+
+    if(
+      /complaint|application|draft|likh|शिकायत|आवेदन/
+        .test(text)
+    ){
+
+      return `
+        Complaint mein complainant details,
+        incident date/time/place,
+        clear factual description,
+        known persons/witnesses,
+        evidence references aur requested assistance
+        include karein.
+
+        Details ko timeline ke order mein likhein, jo aapne
+        khud dekha aur jo kisi aur se suna usmein farq rakhein,
+        aur unknown baaton ka andaza na lagayein. Available
+        evidence ki copies attach karke originals safe rakhein.
+
+        End mein date, contact details aur appropriate signature
+        add karein; submission ka acknowledgement/reference number
+        maangein. Sensitive IDs, OTPs ya passwords complaint/chat
+        mein include na karein. Yeh format general help hai, legal
+        advice nahi.
+      `;
+
+    }
+
+
+    if(
+      /track|status|fir number|complaint number|स्टेटस/
+        .test(text)
+    ){
+
+      return recs.length
+        ? `
+          Is demo browser mein ${recs.length}
+          FIR record(s) available hain.
+          Track FIR page kholkar apna FIR number enter karein,
+          phir displayed record/status check karein.
+
+          Yeh demo browser mein save hue records hi dikhata hai;
+          yeh kisi police database se connected nahi hai. Official
+          case status ke liye apni acknowledgement par diye gaye
+          police-station/contact channel se verify karein.
+        `
+        :
+        `
+          Track FIR page par generated FIR number
+          enter karein.
+
+          Is browser mein abhi koi FIR record available nahi hai.
+          Yeh demo app records ko local browser mein rakhta hai,
+          official police system se live status fetch nahi karta.
+          Agar aapne doosre device/browser par FIR banayi thi,
+          uska number aur status sambandhit police station ke
+          official channel se verify karein.
+        `;
+
+    }
+
+
+    if(
+      /admin|login|password|sign.?in|लॉग.?इन|पासवर्ड/
+        .test(text)
+    ){
+
+      return `
+        Police Admin demo login station-wise configured hai.
+        Example:
+        LKO-MOH-001 / admin / MOH@001.
+
+        Demo credentials sirf is prototype ko test karne ke liye
+        hain; inhe real police system ya sensitive data ke liye
+        use na karein. Real deployment mein authentication,
+        access control aur passwords ko secure server-side
+        implement karna zaroori hai.
+
+        Login issue ho to configured station ID aur credentials
+        check karein. Apna real password ya OTP chatbot mein
+        share na karein.
+      `;
+
+    }
+
+
+    if(
+      /station|thana|police station|थाना/
+        .test(text)
+    ){
+
+      return `
+        Police Stations section mein Lucknow-area
+        demo stations listed hain.
+
+        Stations page par available entry dekhein aur form mein
+        sahi station choose karein; select karne par FIR form
+        station details automatically fill kar sakta hai.
+        Yeh list demo ke liye hai, isliye current jurisdiction,
+        address aur contact details official source se verify karein.
+
+        Emergency mein nearest station dhoondhne ke liye chatbot
+        ka wait na karein—112 par call karein.
+      `;
+
+    }
+
+
+    if(
+      /voice|microphone|speak|आवाज/
+        .test(text)
+    ){
+
+      return `
+        FIR page par browser speech recognition available hai.
+        Chrome/Edge jaise supported browser mein microphone
+        permission allow karke bolna shuru karein. Pratiyush ke
+        microphone button se chatbot ko voice query bhi bhej sakte hain.
+
+        Recognition quality background noise, language aur
+        browser/device support se affect ho sakti hai. Submit
+        karne se pehle transcribed text ko dhyan se check aur
+        zarurat par correct karein; sensitive details bolne se bachein.
+      `;
+
+    }
+
+
+    if(
+      /how many fir|total fir|records|kitne fir/
+        .test(text)
+    ){
+
+      return `
+        Current browser mein
+        ${recs.length}
+        FIR record(s) available hain.
+
+        Yeh count sirf is demo browser ke locally saved records
+        ka hai, poore police system ya India ke total cases ka nahi.
+        Official statistics ke liye sambandhit government source
+        dekhein.
+      `;
+
+    }
+
+
+    return null;
+
+  }
+
+
+  function localAnswerHindi(text, recs){
+
+    if(
+      /^(hi|hello|hey|namaste|नमस्ते|हेलो)\b/
+        .test(text)
+    ){
+
+      return `
+        नमस्ते! 👋 मैं प्रतियुष AI हूँ।
+
+        मैं FIR दर्ज कराने की सामान्य जानकारी, शिकायत तैयार
+        करने, साइबर अपराध की रिपोर्टिंग, आपातकालीन सहायता,
+        FIR की स्थिति और इस वेबसाइट के उपयोग में मदद कर सकता हूँ।
+
+        अपना प्रश्न और ज़रूरी संदर्भ बताएं। कृपया OTP, UPI PIN,
+        पासवर्ड या अनावश्यक निजी जानकारी साझा न करें। सेवाएँ
+        राज्य/केंद्रशासित प्रदेश के अनुसार अलग हो सकती हैं।
+      `;
+
+    }
+
+
+    if(
+      /emergency|urgent|danger|immediate|आपात|खतरा|मदद चाहिए/
+        .test(text)
+    ){
+
+      return `
+        यदि अभी तत्काल खतरा है, तो चैटबॉट के उत्तर की प्रतीक्षा
+        न करें। भारत में पुलिस, अग्निशमन या चिकित्सा आपातकाल
+        के लिए 112 पर कॉल करें और सुरक्षित स्थान पर जाएँ।
+
+        कॉल पर अपना स्थान, आपातकाल का प्रकार, प्रभावित लोगों
+        की संख्या और वापस संपर्क करने का नंबर स्पष्ट बताएं।
+        यदि कॉल करना सुरक्षित न हो, तो किसी भरोसेमंद व्यक्ति
+        से कॉल करने को कहें। यह चैटबॉट आपातकालीन सेवाओं का
+        विकल्प नहीं है।
+      `;
+    }
+
+
+    if(
+      /1930|financial cyber|cyber.*fraud|fraud.*cyber|upi.*fraud|online.*fraud|पैस.*ठगी|साइबर.*ठगी|वित्तीय.*धोखाधड़ी|ऑनलाइन.*धोखाधड़ी/
+        .test(text)
+    ){
+
+      return `
+        भारत में ऑनलाइन वित्तीय धोखाधड़ी होने पर जल्द से जल्द
+        1930 पर कॉल करें। इसके बाद आधिकारिक पोर्टल
+        https://cybercrime.gov.in पर शिकायत दर्ज करें।
+
+        लेन-देन/UTR ID, समय, राशि, बैंक या वॉलेट का विवरण और
+        स्क्रीनशॉट सुरक्षित रखें। शिकायत का संदर्भ नंबर नोट करें
+        और अपने बैंक/भुगतान सेवा प्रदाता को केवल उनके आधिकारिक
+        ऐप, वेबसाइट या फोन नंबर से तुरंत सूचित करें।
+
+        किसी को OTP, UPI PIN, CVV या पासवर्ड न बताएं और किसी
+        अनजान व्यक्ति को स्क्रीन साझा करने या रिमोट एक्सेस की
+        अनुमति न दें। सबूत मिटाएँ नहीं।
+      `;
+
+    }
+
+
+    if(
+      /cyber|online fraud|upi|phishing|hacked|scam|साइबर|ऑनलाइन ठगी|साइबर अपराध|फिशिंग|हैक/
+        .test(text)
+    ){
+
+      return `
+        साइबर अपराध की शिकायत https://cybercrime.gov.in पर
+        आधिकारिक रूप से दर्ज करें। यदि पैसों की ऑनलाइन ठगी
+        हुई है, तो 1930 पर जल्द कॉल करें।
+
+        स्क्रीनशॉट, लेन-देन ID, फोन नंबर, प्रोफ़ाइल/वेबसाइट
+        लिंक, ईमेल और संदेश तारीख व समय सहित सुरक्षित रखें।
+        वित्तीय नुकसान होने पर अपने बैंक या भुगतान सेवा प्रदाता
+        को उनके आधिकारिक चैनल से तुरंत सूचित करें।
+
+        OTP, UPI PIN, पासवर्ड या CVV साझा न करें। अनजान लिंक
+        न खोलें और संदिग्ध व्यक्ति को और पैसे न भेजें। तत्काल
+        शारीरिक खतरे में 112 पर कॉल करें।
+      `;
+
+    }
+
+
+    if(
+      /right|rights|zero fir|police refuse|refuse.*fir|fir.*refus|fir.*copy|free.*copy|adhikar|अधिकार|जीरो एफआईआर|ज़ीरो एफआईआर|शून्य.*एफआईआर|एफआईआर.*अधिकार|कॉपी.*एफआईआर/
+        .test(text)
+    ){
+
+      return `
+        भारत में सामान्य जानकारी: BNSS की धारा 173 के अनुसार
+        संज्ञेय अपराध की सूचना अपराध-क्षेत्र की परवाह किए बिना
+        किसी भी पुलिस थाने को दी जा सकती है; इसे आम तौर पर
+        Zero FIR कहा जाता है। इलेक्ट्रॉनिक रूप से दी गई सूचना
+        पर 3 दिनों के भीतर हस्ताक्षर करना होता है। सूचना देने
+        वाले व्यक्ति या पीड़ित को दर्ज सूचना की निःशुल्क प्रति
+        पाने का अधिकार है।
+
+        घटना का क्रम और तथ्य स्पष्ट बताएं, उपलब्ध संदेशों,
+        दस्तावेज़ों, तस्वीरों और गवाहों का उल्लेख करें तथा जमा
+        किए गए आवेदन की रसीद/संदर्भ संख्या माँगें। जो बात
+        निश्चित न हो उसे अनुमान के रूप में स्पष्ट रखें।
+
+        यदि थाना सूचना दर्ज करने से मना करे, तो कानून में
+        पुलिस अधीक्षक सहित आगे शिकायत के रास्ते दिए गए हैं।
+        सही प्रक्रिया मामले के तथ्यों पर निर्भर करती है; अपने
+        मामले के लिए वकील या कानूनी सहायता सेवा से सलाह लें।
+      `;
+
+    }
+
+
+    if(
+      /file.*fir|fir.*file|register.*fir|fir kaise|एफआईआर|प्राथमिकी|रिपोर्ट दर्ज/
+        .test(text)
+    ){
+
+      return `
+        FIR/शिकायत की तैयारी में क्या, कब, कहाँ और कैसे हुआ,
+        तथा शामिल व्यक्तियों के बारे में केवल सही और स्पष्ट
+        तथ्य लिखें।
+
+        जानकारी को समय-क्रम में रखें: घटना की तारीख/समय और
+        सही स्थान, घटनाओं का विवरण, ज्ञात व्यक्ति, गवाह,
+        चोट या नुकसान और उपलब्ध दस्तावेज़/तस्वीरें/संदेश/
+        लेन-देन संदर्भ। मूल सबूत में बदलाव या उसे मिटाएँ नहीं;
+        सुरक्षित प्रतिलिपि रखें।
+
+        संज्ञेय अपराध की सूचना किसी भी पुलिस थाने को दी जा
+        सकती है (Zero FIR)। दर्ज सूचना की निःशुल्क प्रति और
+        आवेदन की रसीद/संदर्भ संख्या माँगें। हर शिकायत FIR
+        नहीं होती; प्रक्रिया तथ्यों और वर्तमान कानून पर निर्भर
+        करती है। आधिकारिक पुलिस या कानूनी सहायता से पुष्टि करें।
+      `;
+
+    }
+
+
+    if(
+      /complaint|application|draft|likh|शिकायत|आवेदन|तहरीर/
+        .test(text)
+    ){
+
+      return `
+        शिकायत में अपना नाम और संपर्क विवरण, घटना की तारीख,
+        समय और स्थान, घटनाओं का स्पष्ट विवरण, ज्ञात व्यक्तियों
+        और गवाहों की जानकारी, तथा उपलब्ध सबूतों का उल्लेख करें।
+
+        घटनाएँ समय-क्रम में लिखें। आपने स्वयं क्या देखा और
+        दूसरों से क्या सुना, इसे अलग-अलग स्पष्ट करें; अज्ञात
+        बातों का अनुमान न लगाएँ। मूल दस्तावेज़ सुरक्षित रखें
+        और जहाँ उचित हो उनकी प्रतिलिपियाँ दें।
+
+        अंत में तारीख और हस्ताक्षर जोड़ें तथा जमा करने के बाद
+        रसीद/संदर्भ संख्या माँगें। OTP, पासवर्ड या अनावश्यक
+        संवेदनशील जानकारी न जोड़ें। यह सामान्य जानकारी है,
+        कानूनी सलाह नहीं।
+      `;
+
+    }
+
+
+    if(
+      /track|status|fir number|complaint number|स्टेटस|स्थिति|ट्रैक|एफआईआर नंबर|शिकायत नंबर/
+        .test(text)
+    ){
+
+      return recs.length
+        ? `
+          इस डेमो ब्राउज़र में ${recs.length} FIR रिकॉर्ड
+          उपलब्ध हैं। “Track FIR” पेज खोलें, अपना FIR नंबर
+          दर्ज करें और दिखाई गई जानकारी देखें।
+
+          यह डेमो केवल इसी ब्राउज़र में सहेजे गए रिकॉर्ड दिखाता
+          है; यह पुलिस डेटाबेस से जुड़ा नहीं है। आधिकारिक स्थिति
+          के लिए अपनी रसीद पर दिए गए पुलिस स्टेशन/संपर्क माध्यम
+          से पुष्टि करें।
+        `
+        : `
+          “Track FIR” पेज पर अपना जनरेट किया गया FIR नंबर दर्ज करें।
+
+          इस ब्राउज़र में अभी कोई FIR रिकॉर्ड उपलब्ध नहीं है।
+          डेमो ऐप रिकॉर्ड स्थानीय ब्राउज़र में रखता है और पुलिस
+          सिस्टम से लाइव स्थिति नहीं लाता। यदि आपने FIR किसी
+          अन्य डिवाइस पर दर्ज की थी, तो संबंधित पुलिस स्टेशन के
+          आधिकारिक माध्यम से स्थिति की पुष्टि करें।
+        `;
+
+    }
+
+
+    if(
+      /admin|login|password|sign.?in|लॉग.?इन|पासवर्ड|प्रशासक/
+        .test(text)
+    ){
+
+      return `
+        पुलिस Admin का लॉगिन इस डेमो में स्टेशन के अनुसार
+        निर्धारित है। उदाहरण: LKO-MOH-001 / admin / MOH@001।
+
+        ये केवल प्रोटोटाइप जाँचने के डेमो क्रेडेंशियल हैं।
+        इन्हें वास्तविक पुलिस प्रणाली या संवेदनशील डेटा के
+        लिए इस्तेमाल न करें। वास्तविक सिस्टम में सुरक्षित
+        सर्वर-साइड प्रमाणीकरण और पहुँच नियंत्रण आवश्यक है।
+
+        अपना असली पासवर्ड या OTP चैट में साझा न करें।
+      `;
+
+    }
+
+
+    if(
+      /station|thana|police station|थाना|पुलिस स्टेशन/
+        .test(text)
+    ){
+
+      return `
+        “Police Stations” पेज पर लखनऊ क्षेत्र के डेमो स्टेशन
+        सूचीबद्ध हैं। उपलब्ध स्टेशन देखें और FIR फ़ॉर्म में
+        सही स्टेशन चुनें; चयन करने पर स्टेशन का विवरण फ़ॉर्म
+        में अपने-आप भर सकता है।
+
+        यह डेमो सूची है, इसलिए अधिकार-क्षेत्र, पता और संपर्क
+        विवरण आधिकारिक स्रोत से जाँचें। आपातकाल में स्टेशन
+        ढूँढने के लिए चैटबॉट की प्रतीक्षा न करें—112 पर कॉल करें।
+      `;
+
+    }
+
+
+    if(
+      /voice|microphone|speak|आवाज|माइक्रोफोन|बोलकर/
+        .test(text)
+    ){
+
+      return `
+        FIR पेज और चैट में ब्राउज़र का voice input उपलब्ध है।
+        समर्थित ब्राउज़र में माइक्रोफ़ोन की अनुमति दें और बोलें।
+        आवाज़ में प्रश्न पूछने के लिए चैट के माइक्रोफ़ोन बटन
+        का उपयोग करें।
+
+        शोर, भाषा और डिवाइस के कारण पहचान में गलती हो सकती है।
+        जमा करने से पहले लिखे गए पाठ को ध्यान से जाँचें और
+        सुधारें। संवेदनशील जानकारी बोलने से बचें।
+      `;
+
+    }
+
+
+    if(
+      /how many fir|total fir|records|kitne fir|कितनी एफआईआर|कुल एफआईआर|रिकॉर्ड/
+        .test(text)
+    ){
+
+      return `
+        इस ब्राउज़र में ${recs.length} FIR रिकॉर्ड उपलब्ध हैं।
+
+        यह संख्या केवल इस डेमो ब्राउज़र में सहेजे गए रिकॉर्ड
+        की है; यह पूरे पुलिस सिस्टम या भारत के कुल मामलों की
+        संख्या नहीं है। आधिकारिक आँकड़ों के लिए संबंधित
+        सरकारी स्रोत देखें।
+      `;
+
+    }
+
+
+    return null;
+
+  }
+
+
+  async function fetchWikipedia(q, language){
+
+    try{
+
+      const wikiHost =
+        language === "hi"
+          ? "https://hi.wikipedia.org"
+          : "https://en.wikipedia.org";
+
+
+      const r =
+        await fetch(
+          wikiHost +
+          "/w/api.php?" +
+          "action=query&list=search&srsearch=" +
+          encodeURIComponent(q) +
+          "&format=json&origin=*&srlimit=3"
+        );
+
+
+      if(!r.ok)
+        return null;
+
+
+      const d =
+        await r.json();
+
+
+      const item =
+        d?.query?.search?.[0];
+
+
+      if(!item)
+        return null;
+
+
+      const title =
+        item.title;
+
+
+      const s =
+        await fetch(
+          wikiHost +
+          "/api/rest_v1/page/summary/" +
+          encodeURIComponent(
+            title.replace(/ /g,"_")
+          )
+        );
+
+
+      if(!s.ok)
+        return null;
+
+
+      const data =
+        await s.json();
+
+
+      if(!data.extract)
+        return null;
+
+
+      return {
+
+        text:
+          data.extract.slice(
+            0,
+            1600
+          ),
+
+        image:
+          data.thumbnail?.source ||
+          data.originalimage?.source ||
+          "",
+
+        source:
+          "<a href='" +
+          safeUrl(
+            data.content_urls?.desktop?.page ||
+            "https://en.wikipedia.org"
+          ) +
+          "' target='_blank' rel='noopener'>" +
+          "Wikipedia: " +
+          escapeHtml(title) +
+          "</a>"
+
+      };
+
+    }catch(error){
+
+      return null;
+
+    }
+
+  }
+
+
+  async function fetchDuck(q){
+
+    try{
+
+      const r =
+        await fetch(
+          "https://api.duckduckgo.com/?q=" +
+          encodeURIComponent(q) +
+          "&format=json&no_html=1&skip_disambig=1"
+        );
+
+
+      if(!r.ok)
+        return null;
+
+
+      const d =
+        await r.json();
+
+
+      let text =
+        d.AbstractText ||
+        d.Answer ||
+        "";
+
+
+      let url =
+        d.AbstractURL ||
+        "";
+
+
+      if(
+        !text &&
+        Array.isArray(
+          d.RelatedTopics
+        )
+      ){
+
+        const x =
+          d.RelatedTopics.find(
+            v =>
+              v?.Text
+          );
+
+
+        if(x){
+
+          text =
+            x.Text;
+
+          url =
+            x.FirstURL ||
+            "";
+
+        }
+
+      }
+
+
+      if(!text)
+        return null;
+
+
+      return {
+
+        text:
+          text.slice(0,1600),
+
+        source:
+          url
+          ?
+          "<a href='" +
+          safeUrl(url) +
+          "' target='_blank' rel='noopener'>" +
+          "Online source" +
+          "</a>"
+          :
+          "DuckDuckGo Instant Answer"
+
+      };
+
+    }catch(error){
+
+      return null;
+
+    }
+
+  }
+
+
+  async function callBackendAI(q, language){
+
+    if(
+      !RIYA_CONFIG.endpoint
+    ){
+
+      return null;
+
+    }
+
+
+    try{
+
+      const response =
+        await fetch(
+          RIYA_CONFIG.endpoint,
+          {
+            method:"POST",
+
+            headers:{
+              "Content-Type":
+                "application/json"
+            },
+
+            body:
+              JSON.stringify({
+
+                message:q,
+
+                history:
+                  history.slice(
+                    -RIYA_CONFIG.maxHistory
+                  ),
+
+                context:{
+
+                  app:
+                    "AI Police FIR System",
+
+                  language:
+                    language === "hi"
+                      ? "Hindi (Devanagari script)"
+                      : "English",
+
+                  records:
+                    records(),
+
+                  instruction:
+                    "Answer in the requested language. When Hindi is requested, use natural Hindi in Devanagari script, retaining standard terms, names, numbers and URLs where helpful. Answer with helpful detail in a few clearly separated short paragraphs, using numbered steps when useful. Never invent police records, laws or official actions. For India-specific emergency, cybercrime or legal questions, direct users to relevant official channels, distinguish general information from legal advice, and advise verifying current state/UT procedures."
+
+                }
+
+              })
+
+          }
+        );
+
+
+      if(!response.ok)
+        return null;
+
+
+      const data =
+        await response.json();
+
+
+      const answer =
+        data.answer ||
+        data.message ||
+        data.output ||
+        data.text;
+
+
+      if(!answer)
+        return null;
+
+
+      return {
+
+        text:
+          String(answer),
+
+        image:
+          typeof data.imageUrl === "string"
+            ? data.imageUrl
+            : typeof data.image === "string"
+              ? data.image
+              : "",
+
+        source:
+          "Secure AI Backend"
+
+      };
+
+    }catch(error){
+
+      console.warn(
+        "Pratiyush backend unavailable",
+        error
+      );
+
+      return null;
+
+    }
+
+  }
+
+
+  async function send(raw, topic){
+
+    const clean =
+      String(raw || "")
+        .trim();
+
+
+    if(!clean)
+      return;
+
+
+    addMessage(
+      clean,
+      "user"
+    );
+
+
+    input.value = "";
+
+
+    history.push({
+      role:"user",
+      content:clean
+    });
+
+
+    addTyping();
+
+
+    try{
+
+      const local =
+        localAnswer(
+          clean,
+          topic
+        );
+
+
+      if(local){
+
+        removeTyping();
+
+        addMessage(
+          local,
+          "bot",
+          localSource(
+            predefinedQuestions[topic] ||
+              clean
+          ) ||
+            "Pratiyush Website Knowledge"
+        );
+
+        history.push({
+          role:"assistant",
+          content:local
+        });
+
+        setStatus(
+          "🧠 Local FIR knowledge ready"
+        );
+
+        return;
+
+      }
+
+
+      const ai =
+        await callBackendAI(
+          clean,
+          answerLanguage
+        );
+
+
+      if(ai){
+
+        removeTyping();
+
+        addMessage(
+          ai.text,
+          "bot",
+          ai.source,
+          ai.image
+        );
+
+        history.push({
+          role:"assistant",
+          content:ai.text
+        });
+
+        setStatus(
+          "🧠 Connected to AI backend"
+        );
+
+        return;
+
+      }
+
+
+      setStatus(
+        "🌐 Checking online knowledge..."
+      );
+
+
+      const [wiki,duck] =
+        await Promise.all([
+          fetchWikipedia(
+            clean,
+            answerLanguage
+          ),
+          answerLanguage === "hi"
+            ? Promise.resolve(null)
+            : fetchDuck(clean)
+        ]);
+
+
+      removeTyping();
+
+
+      const result =
+        wiki ||
+        duck;
+
+
+      if(result){
+
+        addMessage(
+          result.text,
+          "bot",
+          result.source,
+          result.image
+        );
+
+        history.push({
+          role:"assistant",
+          content:result.text
+        });
+
+        setStatus(
+          "🌐 Online knowledge ready"
+        );
+
+      }else{
+
+        addMessage(
+          answerLanguage === "hi"
+            ? "अभी भरोसेमंद हिन्दी ऑनलाइन उत्तर नहीं मिल पाया। कृपया महत्वपूर्ण जानकारी आधिकारिक स्रोत से जाँचें या AI Connect में हिंदी-समर्थित backend जोड़ें।"
+            : "I could not retrieve a reliable online answer right now. Please verify important information through an official source.",
+          "bot",
+          "<a href='" +
+          safeUrl(
+            searchUrl(clean)
+          ) +
+          "' target='_blank' rel='noopener'>Open Web Search</a>"
+        );
+
+        setStatus(
+          answerLanguage === "hi"
+            ? "ऑनलाइन हिन्दी जानकारी उपलब्ध नहीं"
+            : "Online lookup unavailable"
+        );
+
+      }
+
+    }catch(error){
+
+      removeTyping();
+
+      addMessage(
+        answerLanguage === "hi"
+          ? "प्रतियुष यह अनुरोध पूरा नहीं कर पाया। कृपया फिर से कोशिश करें।"
+          : "Pratiyush could not complete that request. Please try again.",
+        "bot"
+      );
+
+      setStatus(
+        "Connection error"
+      );
+
+    }
+
+  }
+
+
+  form.addEventListener(
+    "submit",
+    event => {
+
+      event.preventDefault();
+
+      send(
+        input.value
+      );
+
+    }
+  );
+
+
+  quick.addEventListener(
+    "click",
+    event => {
+
+      const button =
+        event.target.closest(
+          "button[data-question]"
+        );
+
+
+      if(button){
+
+        send(
+          button.dataset.question,
+          button.dataset.topic
+        );
+
+      }
+
+    }
+  );
+
+
+  document
+    .querySelectorAll(
+      ".riya-tool"
+    )
+    .forEach(
+      button => {
+
+        button.addEventListener(
+          "click",
+          () => {
+
+            const action =
+              button.dataset.action;
+
+
+            if(
+              action ===
+              "emergency"
+            ){
+
+              send(
+                "What should I do in an emergency in India?"
+              );
+
+            }
+
+
+            if(
+              action ===
+              "cyber"
+            ){
+
+              send(
+                "How do I report cybercrime and financial cyber fraud in India?"
+              );
+
+            }
+
+
+            if(
+              action ===
+              "fir"
+            ){
+
+              send(
+                "How do I prepare and file an FIR?"
+              );
+
+            }
+
+
+            if(
+              action ===
+              "india"
+            ){
+
+              send(
+                "What are my rights when filing an FIR in India?"
+              );
+
+            }
+
+
+            if(
+              action ===
+              "search"
+            ){
+
+              const q =
+                prompt(
+                  "What do you want to search online?"
+                );
+
+
+              if(q){
+
+                send(
+                  "Search online: " +
+                  q
+                );
+
+              }
+
+            }
+
+
+            if(
+              action ===
+              "stations"
+            ){
+
+              showPage(
+                "stations"
+              );
+
+
+              send(
+                "How can I use the police stations section?"
+              );
+
+            }
+
+
+            if(
+              action ===
+              "settings"
+            ){
+
+              settings.classList.toggle(
+                "show"
+              );
+
+            }
+
+          }
+        );
+
+      }
+    );
+
+
+  document
+    .getElementById(
+      "riyaSaveEndpoint"
+    )
+    .addEventListener(
+      "click",
+      () => {
+
+        const value =
+          endpointInput.value
+            .trim();
+
+
+        RIYA_CONFIG.endpoint =
+          value;
+
+
+        localStorage.setItem(
+          "riya_ai_endpoint",
+          value
+        );
+
+
+        setStatus(
+          value
+          ?
+          "🧠 AI backend saved"
+          :
+          "🌐 Online knowledge only"
+        );
+
+
+        addMessage(
+          value
+          ?
+          "Secure AI backend connection saved."
+          :
+          "AI backend removed. Using local + online knowledge.",
+          "bot"
+        );
+
+      }
+    );
+
+
+  endpointInput.value =
+    RIYA_CONFIG.endpoint;
+
+
+  /* Riya voice */
+
+  const SR =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+
+  if(SR){
+
+    const riyaRecognition =
+      new SR();
+
+
+    let listening = false;
+
+
+    riyaRecognition.lang =
+      "en-IN";
+
+    riyaRecognition.continuous =
+      false;
+
+    riyaRecognition.interimResults =
+      false;
+
+
+    riyaRecognition.onstart =
+      () => {
+
+        listening = true;
+
+        mic.classList.add(
+          "listening"
+        );
+
+        mic.textContent =
+          "⏹";
+
+        setStatus(
+          "🎙 Listening..."
+        );
+
+      };
+
+
+    riyaRecognition.onend =
+      () => {
+
+        listening = false;
+
+        mic.classList.remove(
+          "listening"
+        );
+
+        mic.textContent =
+          "🎙";
+
+      };
+
+
+    riyaRecognition.onerror =
+      () => {
+
+        listening = false;
+
+        mic.classList.remove(
+          "listening"
+        );
+
+        mic.textContent =
+          "🎙";
+
+        setStatus(
+          "Voice input error"
+        );
+
+      };
+
+
+    riyaRecognition.onresult =
+      event => {
+
+        const text =
+          event.results?.[0]?.[0]
+            ?.transcript ||
+          "";
+
+
+        input.value =
+          text;
+
+
+        if(text){
+
+          send(text);
+
+        }
+
+      };
+
+
+    mic.addEventListener(
+      "click",
+      () => {
+
+        if(listening){
+
+          riyaRecognition.stop();
+
+        }else{
+
+          riyaRecognition.lang =
+            /[\u0900-\u097F]/
+              .test(input.value)
+              ? "hi-IN"
+              : answerLanguage === "hi"
+                ? "hi-IN"
+                : "en-IN";
+
+
+          riyaRecognition.start();
+
+        }
+
+      }
+    );
+
+  }else{
+
+    mic.disabled = true;
+
+    mic.title =
+      "Voice input not supported";
+
+  }
+
+
+  /* Ctrl + K */
+
+  document.addEventListener(
+    "keydown",
+    event => {
+
+      if(
+        event.ctrlKey &&
+        event.key.toLowerCase() ===
+        "k"
+      ){
+
+        event.preventDefault();
+
+        openRiya();
+
+      }
+
+    }
+  );
+
+})();
+
+
+/* =========================================================
+   ENTER LOGIN
+========================================================= */
+
+[
+  "citizenUser",
+  "citizenPass"
+]
+.forEach(
+  id => {
+
+    document
+      .getElementById(id)
+      .addEventListener(
+        "keydown",
+        event => {
+
+          if(
+            event.key ===
+            "Enter"
+          ){
+
+            event.preventDefault();
+
+            citizenLogin();
+
+          }
+
+        }
+      );
+
+  }
+);
+
+
+[
+  "loginStation",
+  "loginUser",
+  "loginPass"
+]
+.forEach(
+  id => {
+
+    document
+      .getElementById(id)
+      .addEventListener(
+        "keydown",
+        event => {
+
+          if(
+            event.key ===
+            "Enter"
+          ){
+
+            event.preventDefault();
+
+            adminLogin();
+
+          }
+
+        }
+      );
+
+  }
+);
+
+
+/* =========================================================
+   INITIALIZATION
+========================================================= */
+
+document
+  .getElementById(
+    "userLoginModal"
+  )
+  .addEventListener(
+    "click",
+    function(event){
+
+      if(
+        event.target ===
+        this
+      ){
+
+        this.classList.remove(
+          "show"
+        );
+
+      }
+
+    }
+  );
+
+
+renderStations();
+
+setDefaultDate();
+
+setIncidentDate();
+
+updateStats();
+
+updateUserMenu();
+
+
+/*
+  First visit:
+  show login so all portal features require authentication.
+*/
+
+if(!isUserLoggedIn()){
+
+  setTimeout(
+    openUserLogin,
+    400
+  );
+
+}
+
+document.addEventListener("keydown", function(event) {
+    const key = event.key.toLowerCase();
+
+    if (
+        (event.ctrlKey && ["u", "s"].includes(key)) ||
+        (event.ctrlKey && event.shiftKey && ["i", "j", "c"].includes(key)) ||
+        key === "f12"
+    ) {
+        event.preventDefault();
+        return false;
+    }
+});
+
+document.addEventListener("contextmenu", function(event) {
+    event.preventDefault();
+});
+
+</script>
+
+</body>
+</html>

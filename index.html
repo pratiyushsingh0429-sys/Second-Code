@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Powered Police FIR Registration & Management System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0b1f3a;--blue:#1456a0;--sky:#eaf4ff;--cyan:#1ca7c9;
+  --white:#fff;--text:#172235;--muted:#65748b;--line:#dce5ef;
+  --green:#168653;--red:#c93636;--orange:#e78a20;--shadow:0 12px 35px rgba(16,39,70,.10)
+}
+body{font-family:Segoe UI,Arial,sans-serif;background:#f4f7fb;color:var(--text)}
+header{background:linear-gradient(135deg,var(--navy),#123d70);color:#fff;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:20px;position:sticky;top:0;z-index:10}
+.brand h1{font-size:24px}.brand p{font-size:13px;color:#c9d9eb;margin-top:4px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{border:1px solid #52749c;background:transparent;color:#fff;padding:10px 14px;border-radius:9px;cursor:pointer}
+nav button.active,nav button:hover{background:#fff;color:var(--navy)}
+.container{width:min(1250px,92%);margin:28px auto 60px}
+.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(135deg,#eaf4ff,#fff);border:1px solid #d7e6f6;border-radius:22px;padding:34px;box-shadow:var(--shadow);margin-bottom:22px}
+.hero h2{font-size:34px;color:var(--navy);margin-bottom:10px}.hero p{color:var(--muted);line-height:1.6;max-width:850px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+.card h3{color:var(--navy);margin-bottom:16px}.card h4{margin:14px 0 10px;color:var(--blue)}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:13px}input,select,textarea{width:100%;margin-top:7px;padding:12px;border:1px solid #cdd8e5;border-radius:9px;background:#fff;font-size:14px;color:var(--text)}
+textarea{min-height:105px;resize:vertical}
+.btn{border:0;border-radius:9px;padding:12px 17px;cursor:pointer;font-weight:700;margin:4px 5px 4px 0}
+.primary{background:var(--blue);color:#fff}.secondary{background:#e8f1fb;color:var(--navy)}.danger{background:#fdeaea;color:var(--red)}.success{background:#e8f8ef;color:var(--green)}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
+.status{padding:12px;border-radius:10px;background:#f1f5f9;color:var(--muted);margin-top:12px}
+.ai-box{background:linear-gradient(135deg,#eefaff,#f4f0ff);border:1px solid #d6e9f5;border-radius:14px;padding:17px;margin-top:10px}
+.badge{display:inline-block;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#eaf2ff;color:var(--blue)}
+.stats .card{margin:0}.stat{font-size:30px;font-weight:800;color:var(--navy)}.stat-label{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse}.table-wrap{overflow:auto}th,td{padding:13px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-size:13px}th{background:#f5f8fc;color:var(--navy)}
+.login{max-width:430px;margin:55px auto}.login .card{text-align:left}.login h2{text-align:center;color:var(--navy);margin-bottom:20px}
+.modal{position:fixed;inset:0;background:rgba(5,20,38,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modal.show{display:flex}.modal-card{background:#fff;border-radius:18px;padding:25px;width:min(850px,100%);max-height:90vh;overflow:auto}
+.fir-id{font-size:24px;font-weight:800;color:var(--blue)}.small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:25px}
+.security-note{background:#fff8e6;border:1px solid #f0d48a;color:#735500;border-radius:12px;padding:12px;margin-top:12px;font-size:13px;line-height:1.5}
+.audio-box{background:#f7fbff;border:1px solid #d6e6f5;border-radius:14px;padding:16px;margin-top:16px}
+.audio-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.audio-list{margin-top:12px;display:grid;gap:10px}
+.audio-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.recording{background:#fff0f0;color:var(--red);border:1px solid #f2bcbc;padding:7px 10px;border-radius:20px;font-size:12px;font-weight:700}
+@media(max-width:850px){.grid,.grid3{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.hero h2{font-size:27px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <p>Pratiyush Singh's Team</p>
+    <h1>🚔 AI-Powered Police FIR System</h1>
+    <p>FIR Registration • Police Station Management • Victim Details • AI Voice Assistance</p>
+  </div>
+  <nav>
+    <button class="active" onclick="showPage('home',this)">Home</button>
+    <button onclick="showPage('fir',this)">Register FIR</button>
+    <button onclick="showPage('track',this)">Track FIR</button>
+    <button onclick="showPage('stations',this)">Police Stations</button>
+    <button onclick="showPage('admin',this)">Police Admin</button>
+  </nav>
+</header>
+
+<main class="container">
+
+<section id="home" class="page active">
+  <div class="hero">
+    <h2>AI-Powered Police FIR Registration & Management System</h2>
+    <p>
+      A digital police portal for registering FIR information, recording complete police-station
+      details, collecting victim and incident information, capturing location, and helping the
+      user prepare a structured complaint through AI voice input.
+    </p>
+  </div>
+  <div class="grid3 stats">
+    <div class="card"><div class="stat" id="totalFIR">0</div><div class="stat-label">Total FIRs</div></div>
+    <div class="card"><div class="stat" id="pendingFIR">0</div><div class="stat-label">Pending Investigation</div></div>
+    <div class="card"><div class="stat" id="closedFIR">0</div><div class="stat-label">Closed Cases</div></div>
+  </div>
+  <div class="grid" style="margin-top:20px">
+    <div class="card">
+      <h3>Citizen / Victim Portal</h3>
+      <p class="small">Register FIR details, victim information, incident details, police station information and use voice input for complaint drafting.</p>
+      <button class="btn primary" onclick="showPage('fir')">Start FIR Registration</button>
+    </div>
+    <div class="card">
+      <h3>Police Station Admin</h3>
+      <p class="small">Authorized police-station administrators can review registered FIRs, view victim and incident details, and update case status.</p>
+      <button class="btn secondary" onclick="showPage('admin')">Open Police Admin</button>
+    </div>
+  </div>
+</section>
+
+<section id="fir" class="page">
+  <div class="hero">
+    <h2>Register New FIR</h2>
+    <p>Enter the police station, victim, incident and complaint information. Use the AI voice assistant to convert spoken information into text.</p>
+  </div>
+
+  <form id="firForm">
+    <div class="card">
+      <h3>1. Police Station Details</h3>
+      <div class="grid">
+        <label>Police Station Name
+          <input id="stationName" required placeholder="e.g. Mohanlalganj Police Station">
+        </label>
+        <label>Police Station Code
+          <input id="stationCode" required placeholder="e.g. LKO-MOH-001">
+        </label>
+        <label>District
+          <input id="district" required placeholder="e.g. Lucknow">
+        </label>
+        <label>State
+          <input id="state" required placeholder="e.g. Uttar Pradesh">
+        </label>
+        <label>Station Officer / In-Charge
+          <input id="officer" placeholder="Officer name">
+        </label>
+        <label>Station Contact Number
+          <input id="stationPhone" type="tel" placeholder="Police station contact">
+        </label>
+        <label>Station Address
+          <textarea id="stationAddress" required placeholder="Complete police station address"></textarea>
+        </label>
+        <label>FIR Registration Date & Time
+          <input id="firDate" type="datetime-local" required>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2. Victim / Complainant Details</h3>
+      <div class="grid">
+        <label>Victim / Complainant Full Name
+          <input id="victimName" required placeholder="Full name">
+        </label>
+        <label>Age
+          <input id="victimAge" type="number" min="0" placeholder="Age">
+        </label>
+        <label>Gender
+          <select id="victimGender"><option>Prefer not to say</option><option>Male</option><option>Female</option><option>Other</option></select>
+        </label>
+        <label>Phone Number
+          <input id="victimPhone" type="tel" required placeholder="+91 XXXXXXXXXX">
+        </label>
+        <label>Email
+          <input id="victimEmail" type="email" placeholder="Email address">
+        </label>
+        <label>Victim Address
+          <textarea id="victimAddress" required placeholder="Residential address"></textarea>
+        </label>
+        <label>Emergency Contact Name
+          <input id="emergencyName" placeholder="Optional">
+        </label>
+        <label>Emergency Contact Number
+          <input id="emergencyPhone" type="tel" placeholder="Optional">
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>3. Incident Details</h3>
+      <div class="grid">
+        <label>Incident Date
+          <input id="incidentDate" type="date" required>
+        </label>
+        <label>Incident Time
+          <input id="incidentTime" type="time">
+        </label>
+        <label>Incident Location
+          <input id="incidentLocation" required placeholder="Place where incident occurred">
+        </label>
+        <label>Crime / Incident Type
+          <select id="crimeType">
+            <option value="">Select type</option>
+            <option>Theft</option><option>Cyber Crime</option><option>Assault</option>
+            <option>Fraud</option><option>Missing Person</option><option>Harassment</option>
+            <option>Road Accident</option><option>Property Dispute</option><option>Other</option>
+          </select>
+        </label>
+      </div>
+      <label>Incident Description
+        <textarea id="description" required placeholder="Describe what happened, when, where and any known details"></textarea>
+      </label>
+
+      <div class="ai-box">
+        <h4>🤖 AI Voice Assistant</h4>
+        <p class="small">Speak the incident details. The browser speech-recognition feature will convert speech into text and suggest an incident category.</p>
+        <div class="row" style="align-items:end;margin-bottom:8px">
+          <label style="margin:0;flex:0 0 220px">Voice Language
+            <select id="voiceLanguage">
+              <option value="en-IN">English (India)</option>
+              <option value="hi-IN">Hindi (India)</option>
+            </select>
+          </label>
+          <div style="flex:2">
+            <button type="button" class="btn primary" id="startVoice">🎙 Start Voice Input</button>
+            <button type="button" class="btn danger" id="stopVoice">■ Stop</button>
+            <span id="voiceStatus" class="badge">Ready</span>
+          </div>
+        </div>
+        <div id="aiSuggestion" class="status">AI category suggestion will appear here.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>4. Location & Evidence Information</h3>
+      <div class="grid">
+        <label>GPS Latitude
+          <input id="latitude" placeholder="Use current location">
+        </label>
+        <label>GPS Longitude
+          <input id="longitude" placeholder="Use current location">
+        </label>
+        <label>Landmark / Nearby Place
+          <input id="landmark" placeholder="Landmark">
+        </label>
+        <label>Evidence / Document Reference
+          <input id="evidence" placeholder="Describe available evidence">
+        </label>
+      </div>
+      <button type="button" class="btn secondary" onclick="getLocation()">📍 Use Current Location</button>
+      <div id="locationStatus" class="status">Location not captured.</div>
+    </div>
+
+    <div class="card">
+      <h3>5. Audio Evidence / Voice Recording</h3>
+      <div class="audio-box">
+        <p class="small">Record a voice statement or upload an audio file. Audio is attached to the FIR on this demo page and can be played from the Police Admin dashboard.</p>
+        <div class="audio-controls" style="margin-top:12px">
+          <button type="button" class="btn primary" id="startRecording">🎙 Start Recording</button>
+          <button type="button" class="btn danger" id="stopRecording" disabled>■ Stop Recording</button>
+          <label class="btn secondary" style="display:inline-block;cursor:pointer">
+            📁 Upload Audio
+            <input type="file" id="audioUpload" accept="audio/*" hidden>
+          </label>
+          <span id="recordingStatus" class="badge">Ready</span>
+        </div>
+        <div id="audioPreview" style="margin-top:12px"></div>
+        <div id="audioStatus" class="status">No audio attached to this FIR yet.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>6. FIR Review & Submission</h3>
+      <div class="grid">
+        <label>Assigned Investigating Officer
+          <input id="assignedOfficer" placeholder="Officer assigned after registration">
+        </label>
+        <label>Initial Status
+          <select id="caseStatus"><option>Registered</option><option>Pending Investigation</option></select>
+        </label>
+      </div>
+      <label>Additional Remarks
+        <textarea id="remarks" placeholder="Additional police / complainant remarks"></textarea>
+      </label>
+      <button class="btn primary" type="submit">🚔 Register FIR & Generate FIR Number</button>
+      <div id="submitStatus" class="status"></div>
+    </div>
+  </form>
+</section>
+
+<section id="track" class="page">
+  <div class="hero"><h2>Track FIR</h2><p>Enter the FIR number generated by this demonstration system.</p></div>
+  <div class="card">
+    <label>FIR Number
+      <input id="trackNumber" placeholder="Example: FIR-2026-0001">
+    </label>
+    <button class="btn primary" onclick="trackFIR()">Search FIR</button>
+    <div id="trackResult"></div>
+  </div>
+</section>
+
+<section id="stations" class="page">
+  <div class="hero">
+    <h2>Police Stations Near Lucknow</h2>
+    <p>Select a police station to use its demo station code in the FIR registration form.</p>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><h3>Mohanlalganj Police Station</h3><p class="small">Area: Mohanlalganj, Lucknow</p><p><b>Demo Code:</b> LKO-MOH-001</p><button class="btn primary" onclick="selectStation('Mohanlalganj Police Station','LKO-MOH-001','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Alambagh Police Station</h3><p class="small">Area: Alambagh, Lucknow</p><p><b>Demo Code:</b> LKO-ALA-002</p><button class="btn primary" onclick="selectStation('Alambagh Police Station','LKO-ALA-002','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Gomti Nagar Police Station</h3><p class="small">Area: Gomti Nagar, Lucknow</p><p><b>Demo Code:</b> LKO-GOM-003</p><button class="btn primary" onclick="selectStation('Gomti Nagar Police Station','LKO-GOM-003','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Hazratganj Police Station</h3><p class="small">Area: Hazratganj, Lucknow</p><p><b>Demo Code:</b> LKO-HAZ-004</p><button class="btn primary" onclick="selectStation('Hazratganj Police Station','LKO-HAZ-004','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Aliganj Police Station</h3><p class="small">Area: Aliganj, Lucknow</p><p><b>Demo Code:</b> LKO-ALI-005</p><button class="btn primary" onclick="selectStation('Aliganj Police Station','LKO-ALI-005','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Indira Nagar Police Station</h3><p class="small">Area: Indira Nagar, Lucknow</p><p><b>Demo Code:</b> LKO-IND-006</p><button class="btn primary" onclick="selectStation('Indira Nagar Police Station','LKO-IND-006','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Chinhat Police Station</h3><p class="small">Area: Chinhat, Lucknow</p><p><b>Demo Code:</b> LKO-CHI-007</p><button class="btn primary" onclick="selectStation('Chinhat Police Station','LKO-CHI-007','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Krishna Nagar Police Station</h3><p class="small">Area: Krishna Nagar, Lucknow</p><p><b>Demo Code:</b> LKO-KRI-008</p><button class="btn primary" onclick="selectStation('Krishna Nagar Police Station','LKO-KRI-008','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Sarojini Nagar Police Station</h3><p class="small">Area: Sarojini Nagar, Lucknow</p><p><b>Demo Code:</b> LKO-SAR-009</p><button class="btn primary" onclick="selectStation('Sarojini Nagar Police Station','LKO-SAR-009','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Bazaar Khala Police Station</h3><p class="small">Area: Bazaar Khala, Lucknow</p><p><b>Demo Code:</b> LKO-BKH-010</p><button class="btn primary" onclick="selectStation('Bazaar Khala Police Station','LKO-BKH-010','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Talkatora Police Station</h3><p class="small">Area: Talkatora, Lucknow</p><p><b>Demo Code:</b> LKO-TAL-011</p><button class="btn primary" onclick="selectStation('Talkatora Police Station','LKO-TAL-011','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Naka Hindola Police Station</h3><p class="small">Area: Naka Hindola, Lucknow</p><p><b>Demo Code:</b> LKO-NAK-012</p><button class="btn primary" onclick="selectStation('Naka Hindola Police Station','LKO-NAK-012','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Vibhuti Khand Police Station</h3><p class="small">Area: Vibhuti Khand, Lucknow</p><p><b>Demo Code:</b> LKO-VIB-013</p><button class="btn primary" onclick="selectStation('Vibhuti Khand Police Station','LKO-VIB-013','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Ghazipur Police Station</h3><p class="small">Area: Ghazipur, Lucknow</p><p><b>Demo Code:</b> LKO-GHA-014</p><button class="btn primary" onclick="selectStation('Ghazipur Police Station','LKO-GHA-014','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Madiaon Police Station</h3><p class="small">Area: Madiaon, Lucknow</p><p><b>Demo Code:</b> LKO-MAD-015</p><button class="btn primary" onclick="selectStation('Madiaon Police Station','LKO-MAD-015','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Jankipuram Police Station</h3><p class="small">Area: Jankipuram, Lucknow</p><p><b>Demo Code:</b> LKO-JAN-016</p><button class="btn primary" onclick="selectStation('Jankipuram Police Station','LKO-JAN-016','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Gudamba Police Station</h3><p class="small">Area: Gudamba, Lucknow</p><p><b>Demo Code:</b> LKO-GUD-017</p><button class="btn primary" onclick="selectStation('Gudamba Police Station','LKO-GUD-017','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>PGI Police Station</h3><p class="small">Area: PGI, Lucknow</p><p><b>Demo Code:</b> LKO-PGI-018</p><button class="btn primary" onclick="selectStation('PGI Police Station','LKO-PGI-018','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+    <div class="card"><h3>Sushant Golf City Police Station</h3><p class="small">Area: Sushant Golf City, Lucknow</p><p><b>Demo Code:</b> LKO-SGC-019</p><button class="btn primary" onclick="selectStation('Sushant Golf City Police Station','LKO-SGC-019','Lucknow','Uttar Pradesh')">Use This Station</button></div>
+  </div>
+  <div class="security-note" style="margin-top:20px">
+    <b>Demo notice:</b> The station codes displayed here are project/demo identifiers for your frontend. Verify official police-station names, jurisdiction and codes with the relevant Uttar Pradesh Police records before real-world use.
+  </div>
+</section>
+
+<section id="admin" class="page">
+  <div id="adminLogin" class="login">
+    <div class="card">
+      <h2>👮 Police Station Admin Login</h2>
+      <label>Police Station Code
+        <input id="loginStation" placeholder="Demo: LKO-MOH-001">
+      </label>
+      <label>Admin Username
+        <input id="loginUser" placeholder="admin">
+      </label>
+      <label>Password
+        <input id="loginPass" type="password" placeholder="admin123">
+      </label>
+      <button class="btn primary" style="width:100%" onclick="adminLogin()">Login</button>
+      <div id="loginStatus" class="status">Demo login: station code LKO-MOH-001, username admin, password admin123</div>
+    </div>
+  </div>
+
+  <div id="adminDashboard" style="display:none">
+    <div class="security-note">
+      <b>🔐 Security notice:</b> This is a frontend demonstration. Browser code can never be made completely hidden from a determined user. For real police deployment, keep authentication, FIR records and audio files on a secure backend with HTTPS, role-based access, encryption and server-side authorization.
+    </div>
+    <div class="hero">
+      <h2>Police Station Admin Dashboard</h2>
+      <p>Review FIR records, victim details, incident information, police station details and update investigation status.</p>
+      <button class="btn danger" onclick="resetAllFIR()">🗑 Reset All FIR Records</button>
+      <button class="btn danger" onclick="adminLogout()">Logout</button>
+    </div>
+    <div class="grid3 stats">
+      <div class="card"><div class="stat" id="adminTotal">0</div><div class="stat-label">Total FIRs</div></div>
+      <div class="card"><div class="stat" id="adminRegistered">0</div><div class="stat-label">Registered</div></div>
+      <div class="card"><div class="stat" id="adminClosed">0</div><div class="stat-label">Closed</div></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>FIR Management</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>FIR No.</th><th>Victim</th><th>Station</th><th>Incident</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="firTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="modal" id="detailModal">
+  <div class="modal-card">
+    <div class="row" style="align-items:center"><h2 style="color:#0b1f3a;flex:1">FIR Details</h2><button class="btn danger" onclick="closeModal()">Close</button></div>
+    <div id="modalContent" style="margin-top:18px"></div>
+  </div>
+</div>
+
+<footer>AI-Powered Police FIR Registration & Management System — Frontend Demonstration</footer>
+
+<script>
+const FIR_KEY="police_fir_records_v1";
+let recognition=null;
+
+function records(){return JSON.parse(localStorage.getItem(FIR_KEY)||"[]")}
+function saveRecords(data){localStorage.setItem(FIR_KEY,JSON.stringify(data));updateStats()}
+
+function selectStation(name,code,district,state){
+  document.getElementById("stationName").value=name;
+  document.getElementById("stationCode").value=code;
+  document.getElementById("district").value=district;
+  document.getElementById("state").value=state;
+  showPage("fir");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  const firNav=[...document.querySelectorAll("nav button")].find(b=>b.textContent.trim()==="Register FIR");
+  if(firNav)firNav.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showPage(id,btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  if(btn)btn.classList.add("active");
+  if(id==="admin" && document.getElementById("adminDashboard").style.display==="block") renderTable();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function updateStats(){
+  const r=records();
+  document.getElementById("totalFIR").textContent=r.length;
+  document.getElementById("pendingFIR").textContent=r.filter(x=>x.status==="Pending Investigation").length;
+  document.getElementById("closedFIR").textContent=r.filter(x=>x.status==="Closed").length;
+  document.getElementById("adminTotal").textContent=r.length;
+  document.getElementById("adminRegistered").textContent=r.filter(x=>x.status==="Registered").length;
+  document.getElementById("adminClosed").textContent=r.filter(x=>x.status==="Closed").length;
+}
+
+function getLocation(){
+  if(!navigator.geolocation){document.getElementById("locationStatus").textContent="Geolocation is not supported.";return}
+  document.getElementById("locationStatus").textContent="Fetching current location...";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    document.getElementById("latitude").value=pos.coords.latitude.toFixed(6);
+    document.getElementById("longitude").value=pos.coords.longitude.toFixed(6);
+    document.getElementById("locationStatus").textContent=`Location captured. Accuracy: ${Math.round(pos.coords.accuracy)} metres.`;
+  },err=>document.getElementById("locationStatus").textContent="Unable to capture location: "+err.message);
+}
+
+function classify(text){
+  const t=text.toLowerCase();
+  const rules=[
+    ["Cyber Crime",["online","cyber","otp","upi","bank","password","hack","fraud","phishing","scam","साइबर","ओटीपी","यूपीआई","बैंक","पासवर्ड","हैक","धोखाधड़ी","फ्रॉड"]],
+    ["Theft",["theft","stolen","chori","steal","mobile","bike","car","wallet","चोरी","चुराया","मोबाइल","बाइक","कार","बटुआ"]],
+    ["Assault",["attack","assault","beat","beaten","maar","injury","fight","हमला","मारपीट","चोट","लड़ाई","पीटा"]],
+    ["Missing Person",["missing","lapata","disappeared","not found","लापता","गायब","नहीं मिला","नहीं मिल रहा"]],
+    ["Harassment",["harassment","threat","threaten","abuse","stalking","उत्पीड़न","धमकी","धमकाया","परेशान","पीछा"]],
+    ["Road Accident",["accident","collision","crash","vehicle","road","दुर्घटना","हादसा","टक्कर","वाहन","सड़क"]],
+    ["Property Dispute",["property","land","house","plot","boundary","dispute","संपत्ति","जमीन","घर","प्लॉट","सीमा","विवाद"]]
+  ];
+  let best={type:"Other",score:0,matched:[]};
+  for(const [type,words] of rules){
+    const matched=words.filter(w=>t.includes(w));
+    if(matched.length>best.score)best={type,score:matched.length,matched};
+  }
+  return best;
+}
+
+// AI VOICE ASSISTANT - Web Speech API
+const startVoiceBtn=document.getElementById("startVoice");
+const stopVoiceBtn=document.getElementById("stopVoice");
+const voiceStatus=document.getElementById("voiceStatus");
+const aiSuggestion=document.getElementById("aiSuggestion");
+const descriptionBox=document.getElementById("description");
+let isListening=false;
+
+function getSpeechRecognition(){
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+
+startVoiceBtn.onclick=async()=>{
+  const SR=getSpeechRecognition();
+  if(!SR){
+    voiceStatus.textContent="Not supported";
+    aiSuggestion.innerHTML="<b>Voice input is not supported in this browser.</b><br>Use the latest Google Chrome or Microsoft Edge, then allow microphone access.";
+    return;
+  }
+
+  // Ask for microphone permission before starting recognition.
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      stream.getTracks().forEach(track=>track.stop());
+    }catch(err){
+      voiceStatus.textContent="Microphone blocked";
+      aiSuggestion.innerHTML="<b>Microphone access is required.</b><br>Click the microphone/lock icon near the browser address bar and allow Microphone access, then try again.";
+      return;
+    }
+  }
+
+  if(recognition && isListening){
+    recognition.stop();
+    return;
+  }
+
+  recognition=new SR();
+  recognition.lang=document.getElementById("voiceLanguage").value;
+  recognition.continuous=false;
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+
+  voiceStatus.textContent="Listening... Speak now";
+  voiceStatus.style.background="#fff4d6";
+  startVoiceBtn.disabled=true;
+  stopVoiceBtn.disabled=false;
+  isListening=true;
+
+  recognition.onstart=()=>{
+    voiceStatus.textContent="🎙 Listening...";
+  };
+
+  recognition.onresult=e=>{
+    const text=e.results[0][0].transcript.trim();
+    if(!text) return;
+
+    descriptionBox.value=text;
+    const c=classify(text);
+    document.getElementById("crimeType").value=c.type;
+    aiSuggestion.innerHTML=`<b>AI Suggested Category:</b> ${c.type}<br><span class="small">Recognized: ${escapeHtml(text)}<br>Matched keywords: ${c.matched.join(", ")||"none"}</span>`;
+    voiceStatus.textContent="Voice captured successfully";
+    voiceStatus.style.background="#e8f8ef";
+  };
+
+  recognition.onerror=e=>{
+    const messages={
+      "not-allowed":"Microphone permission was denied. Allow microphone access in browser settings.",
+      "service-not-allowed":"Speech recognition service is blocked. Try Google Chrome or Edge.",
+      "no-speech":"No speech detected. Click Start Voice Input and speak clearly.",
+      "audio-capture":"No microphone was detected. Check your microphone connection.",
+      "network":"Speech recognition needs an internet connection in many browsers."
+    };
+    voiceStatus.textContent="Voice error";
+    aiSuggestion.innerHTML=messages[e.error] || ("Speech recognition error: "+e.error);
+  };
+
+  recognition.onend=()=>{
+    isListening=false;
+    startVoiceBtn.disabled=false;
+    stopVoiceBtn.disabled=true;
+    if(voiceStatus.textContent.includes("Listening")) voiceStatus.textContent="Ready";
+  };
+
+  try{
+    recognition.start();
+  }catch(err){
+    isListening=false;
+    startVoiceBtn.disabled=false;
+    stopVoiceBtn.disabled=true;
+    voiceStatus.textContent="Unable to start";
+    aiSuggestion.textContent="Could not start speech recognition. Refresh the page and try again.";
+  }
+};
+
+stopVoiceBtn.onclick=()=>{
+  if(recognition && isListening) recognition.stop();
+  isListening=false;
+  startVoiceBtn.disabled=false;
+  stopVoiceBtn.disabled=true;
+  voiceStatus.textContent="Stopped";
+};
+stopVoiceBtn.disabled=true;
+
+document.getElementById("voiceLanguage").addEventListener("change",()=>{
+  if(recognition && isListening) recognition.stop();
+  voiceStatus.textContent="Ready";
+  voiceStatus.style.background="";
+  aiSuggestion.textContent="Voice language changed. Click Start Voice Input.";
+});
+
+document.getElementById("firForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const r=records();
+  const number="FIR-"+new Date().getFullYear()+"-"+String(r.length+1).padStart(4,"0");
+  const data={
+    firNumber:number,createdAt:new Date().toISOString(),
+    station:{name:stationName.value,code:stationCode.value,district:district.value,state:state.value,officer:officer.value,phone:stationPhone.value,address:stationAddress.value},
+    victim:{name:victimName.value,age:victimAge.value,gender:victimGender.value,phone:victimPhone.value,email:victimEmail.value,address:victimAddress.value,emergencyName:emergencyName.value,emergencyPhone:emergencyPhone.value},
+    incident:{date:incidentDate.value,time:incidentTime.value,location:incidentLocation.value,type:crimeType.value||"Other",description:description.value},
+    location:{latitude:latitude.value,longitude:longitude.value,landmark:landmark.value},
+    evidence:evidence.value,assignedOfficer:assignedOfficer.value,status:caseStatus.value,remarks:remarks.value,
+    audio:pendingAudio ? {name:pendingAudio.name,type:pendingAudio.type,data:pendingAudio.data} : null
+  };
+  r.push(data);saveRecords(r);
+  submitStatus.innerHTML=`<b>FIR registered successfully.</b><br>FIR Number: <span class="fir-id">${number}</span>`;
+  e.target.reset();
+  pendingAudio=null;
+  clearAudioPreview();
+  document.getElementById("aiSuggestion").textContent="AI category suggestion will appear here.";
+});
+
+function adminLogin(){
+  const station=document.getElementById("loginStation").value.trim();
+  const user=document.getElementById("loginUser").value.trim();
+  const pass=document.getElementById("loginPass").value;
+
+  const loginBox=document.getElementById("adminLogin");
+  const dashboard=document.getElementById("adminDashboard");
+  const status=document.getElementById("loginStatus");
+
+  const ok=station==="LKO-MOH-001" && user==="admin" && pass==="admin123";
+
+  if(ok){
+    loginBox.style.display="none";
+    dashboard.style.display="block";
+    status.textContent="Login successful.";
+    renderTable();
+    updateStats();
+  }else{
+    status.textContent="Invalid credentials. Use station code LKO-MOH-001, username admin, password admin123.";
+    status.style.color="var(--red)";
+  }
+}
+function adminLogout(){
+  document.getElementById("adminDashboard").style.display="none";
+  document.getElementById("adminLogin").style.display="block";
+  document.getElementById("loginPass").value="";
+  document.getElementById("loginStatus").textContent="Demo login: station code LKO-MOH-001, username admin, password admin123";
+}
+
+function selectStation(name,code,district,state){
+  document.getElementById("stationName").value=name;
+  document.getElementById("stationCode").value=code;
+  document.getElementById("district").value=district;
+  document.getElementById("state").value=state;
+  showPage("fir");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+}
+
+function resetAllFIR(){
+  const r=records();
+  if(!r.length){
+    alert("No FIR records are available to remove.");
+    return;
+  }
+  if(confirm("Are you sure you want to permanently remove ALL FIR records from this browser?")){
+    localStorage.removeItem(FIR_KEY);
+    updateStats();
+    renderTable();
+    document.getElementById("trackResult").innerHTML="";
+    alert("All FIR records have been removed successfully.");
+  }
+}
+
+function renderTable(){
+  const body=document.getElementById("firTable"),r=records();
+  if(!r.length){body.innerHTML='<tr><td colspan="7">No FIR records available.</td></tr>';return}
+  body.innerHTML=r.map((x,i)=>`<tr>
+    <td><b>${x.firNumber}</b></td><td>${escapeHtml(x.victim.name)}</td><td>${escapeHtml(x.station.name)}</td>
+    <td>${escapeHtml(x.incident.type)}</td><td>${x.incident.date}</td>
+    <td><select onchange="changeStatus(${i},this.value)">
+      ${["Registered","Pending Investigation","Under Investigation","Closed"].map(s=>`<option ${x.status===s?"selected":""}>${s}</option>`).join("")}
+    </select></td>
+    <td>
+      <button class="btn secondary" onclick="viewFIR(${i})">View Details</button>
+      <button class="btn danger" onclick="resetParticularFIR(${i})">Reset FIR</button>
+    </td>
+  </tr>`).join("");
+}
+function changeStatus(i,status){const r=records();r[i].status=status;saveRecords(r);renderTable()}
+
+function resetParticularFIR(i){
+  const r=records();
+  if(i<0 || i>=r.length) return;
+
+  const firNumber=r[i].firNumber;
+  const victimName=r[i].victim?.name || "this FIR";
+
+  if(!confirm(`Reset FIR ${firNumber} for ${victimName}?\\n\\nThis will permanently remove only this FIR record.`)){
+    return;
+  }
+
+  r.splice(i,1);
+  saveRecords(r);
+  renderTable();
+
+  document.getElementById("trackResult").innerHTML="";
+  document.getElementById("submitStatus").textContent="";
+  alert(`FIR ${firNumber} has been reset successfully.`);
+}
+function viewFIR(i){
+  const x=records()[i];
+  document.getElementById("modalContent").innerHTML=`
+    <p class="fir-id">${x.firNumber}</p>
+    <p class="small">Registered: ${new Date(x.createdAt).toLocaleString("en-IN")}</p>
+    <div class="grid">
+      <div><h4>Police Station Details</h4><p>${escapeHtml(x.station.name)} (${escapeHtml(x.station.code)})<br>${escapeHtml(x.station.district)}, ${escapeHtml(x.station.state)}<br>${escapeHtml(x.station.address)}<br>Officer: ${escapeHtml(x.station.officer||"Not provided")}<br>Contact: ${escapeHtml(x.station.phone||"Not provided")}</p></div>
+      <div><h4>Victim Details</h4><p>Name: ${escapeHtml(x.victim.name)}<br>Age: ${escapeHtml(x.victim.age||"N/A")}<br>Gender: ${escapeHtml(x.victim.gender)}<br>Phone: ${escapeHtml(x.victim.phone)}<br>Email: ${escapeHtml(x.victim.email||"N/A")}<br>Address: ${escapeHtml(x.victim.address)}</p></div>
+      <div><h4>Incident Details</h4><p>Type: ${escapeHtml(x.incident.type)}<br>Date: ${x.incident.date}<br>Time: ${escapeHtml(x.incident.time||"N/A")}<br>Location: ${escapeHtml(x.incident.location)}<br>Description: ${escapeHtml(x.incident.description)}</p></div>
+      <div><h4>Investigation Details</h4><p>Status: <b>${escapeHtml(x.status)}</b><br>Assigned Officer: ${escapeHtml(x.assignedOfficer||"Not assigned")}<br>Evidence: ${escapeHtml(x.evidence||"Not provided")}<br>Landmark: ${escapeHtml(x.location.landmark||"N/A")}<br>GPS: ${escapeHtml(x.location.latitude||"N/A")}, ${escapeHtml(x.location.longitude||"N/A")}<br>Remarks: ${escapeHtml(x.remarks||"N/A")}</p></div>
+      <div><h4>Audio Evidence</h4>${x.audio && x.audio.data ? `<audio controls style="width:100%" src="${x.audio.data}"></audio><p class="small">${escapeHtml(x.audio.name||"Recorded audio")} — ${escapeHtml(x.audio.type||"audio")}</p>` : '<p class="small">No audio attached.</p>'}</div>
+    </div>`;
+  document.getElementById("detailModal").classList.add("show");
+}
+function closeModal(){document.getElementById("detailModal").classList.remove("show")}
+
+function trackFIR(){
+  const n=document.getElementById("trackNumber").value.trim().toUpperCase();
+  const x=records().find(a=>a.firNumber===n);
+  const box=document.getElementById("trackResult");
+  if(!x){box.innerHTML='<div class="status" style="color:#c93636">FIR not found.</div>';return}
+  box.innerHTML=`<div class="card" style="margin-top:18px"><h3>${x.firNumber}</h3>
+    <p><b>Police Station:</b> ${escapeHtml(x.station.name)}</p>
+    <p><b>Victim/Complainant:</b> ${escapeHtml(x.victim.name)}</p>
+    <p><b>Incident:</b> ${escapeHtml(x.incident.type)} — ${escapeHtml(x.incident.location)}</p>
+    <p><b>Status:</b> <span class="badge">${escapeHtml(x.status)}</span></p>
+    <p><b>Registered:</b> ${new Date(x.createdAt).toLocaleString("en-IN")}</p></div>`;
+}
+
+// AUDIO RECORDING / UPLOAD
+let mediaRecorder=null;
+let audioChunks=[];
+let pendingAudio=null;
+const startRecordingBtn=document.getElementById("startRecording");
+const stopRecordingBtn=document.getElementById("stopRecording");
+const audioUpload=document.getElementById("audioUpload");
+const recordingStatus=document.getElementById("recordingStatus");
+const audioPreview=document.getElementById("audioPreview");
+const audioStatus=document.getElementById("audioStatus");
+
+function showAudioPreview(data,name,type){
+  audioPreview.innerHTML=`<div class="audio-item"><b>${escapeHtml(name)}</b><br><audio controls style="width:100%;margin-top:8px" src="${data}"></audio></div>`;
+  audioStatus.textContent="Audio attached and ready to be saved with this FIR.";
+}
+
+function clearAudioPreview(){
+  audioPreview.innerHTML="";
+  audioStatus.textContent="No audio attached to this FIR yet.";
+  recordingStatus.textContent="Ready";
+}
+
+function blobToDataURL(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+startRecordingBtn.onclick=async()=>{
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    recordingStatus.textContent="Not supported";
+    audioStatus.textContent="Audio recording is not supported. Use the latest Chrome or Edge.";
+    return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    audioChunks=[];
+    mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=e=>{if(e.data.size)audioChunks.push(e.data)};
+    mediaRecorder.onstop=async()=>{
+      stream.getTracks().forEach(track=>track.stop());
+      const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||"audio/webm"});
+      if(blob.size>15*1024*1024){
+        audioStatus.textContent="Recording is too large. Please keep the recording under 15 MB.";
+        return;
+      }
+      const data=await blobToDataURL(blob);
+      pendingAudio={name:"FIR voice recording.webm",type:blob.type,data};
+      showAudioPreview(data,pendingAudio.name,pendingAudio.type);
+      recordingStatus.textContent="Recording saved";
+    };
+    mediaRecorder.start();
+    recordingStatus.textContent="● Recording...";
+    recordingStatus.className="recording";
+    startRecordingBtn.disabled=true;
+    stopRecordingBtn.disabled=false;
+  }catch(err){
+    recordingStatus.textContent="Microphone blocked";
+    audioStatus.textContent="Allow microphone access in the browser and try again.";
+  }
+};
+
+stopRecordingBtn.onclick=()=>{
+  if(mediaRecorder && mediaRecorder.state!=="inactive") mediaRecorder.stop();
+  startRecordingBtn.disabled=false;
+  stopRecordingBtn.disabled=true;
+  recordingStatus.className="badge";
+};
+
+audioUpload.onchange=async()=>{
+  const file=audioUpload.files[0];
+  if(!file)return;
+  if(!file.type.startsWith("audio/")){
+    audioStatus.textContent="Please select an audio file.";
+    audioUpload.value="";
+    return;
+  }
+  if(file.size>15*1024*1024){
+    audioStatus.textContent="Audio file is too large. Please choose a file under 15 MB.";
+    audioUpload.value="";
+    return;
+  }
+  const data=await blobToDataURL(file);
+  pendingAudio={name:file.name,type:file.type,data};
+  showAudioPreview(data,file.name,file.type);
+};
+
+document.getElementById("firForm").addEventListener("reset",()=>{
+  setTimeout(()=>{
+    pendingAudio=null;
+    clearAudioPreview();
+    audioUpload.value="";
+  },0);
+});
+
+// FRONTEND SOURCE-CODE DETERRENTS
+// Important: a browser cannot truly hide HTML/CSS/JavaScript source code.
+// These measures only discourage casual copying and do not replace server-side security.
+document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("keydown",e=>{
+  const key=e.key.toLowerCase();
+  if((e.ctrlKey && ["u","s"].includes(key)) ||
+     (e.ctrlKey && e.shiftKey && ["i","j","c"].includes(key)) ||
+     key==="f12"){
+    e.preventDefault();
+    e.stopPropagation();
+    return false;
+  }
+});
+
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+document.getElementById("firDate").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+updateStats();
+</script>
+</body>
+</html>
